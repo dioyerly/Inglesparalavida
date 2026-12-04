@@ -3360,8 +3360,29 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 /* compara respuestas escritas: ignora mayúsculas, puntuación y acepta forma corta o completa */
 function canon(s){s=' '+s.toLowerCase().replace(/[’`´]/g,"'").replace(/[.!?¡¿,;:"]/g,' ').replace(/(\w)-(\w)/g,'$1 $2')+' ';
- const R=[["i'm","i am"],["you're","you are"],["aren't","are not"],["isn't","is not"],["what's","what is"],["he's","he is"],["she's","she is"],["it's","it is"],["they're","they are"],["we're","we are"],["can't","cannot"],["can not","cannot"],["doesn't","does not"],["don't","do not"],["'re"," are"],["okay","ok"],["where's","where is"],["that's","that is"],["i've","i have"],["we've","we have"],["they've","they have"],["you've","you have"],["haven't","have not"],["hasn't","has not"],["who's","who is"]];
+ const R=[["i'm","i am"],["you're","you are"],["aren't","are not"],["isn't","is not"],["what's","what is"],["he's","he is"],["she's","she is"],["it's","it is"],["they're","they are"],["we're","we are"],["can't","cannot"],["can not","cannot"],["doesn't","does not"],["don't","do not"],["'re"," are"],["okay","ok"],["where's","where is"],["that's","that is"],["i've","i have"],["we've","we have"],["they've","they have"],["you've","you have"],["haven't","have not"],["hasn't","has not"],["who's","who is"],["i'll","i will"],["you'll","you will"],["he'll","he will"],["she'll","she will"],["it'll","it will"],["we'll","we will"],["they'll","they will"],["won't","will not"],["didn't","did not"],["wasn't","was not"],["weren't","were not"],["wouldn't","would not"],["couldn't","could not"],["shouldn't","should not"],["i'd","i would"],["you'd","you would"],["there's","there is"],["here's","here is"],["let's","let us"],["how's","how is"],["what're","what are"]];
  R.forEach(([a,b])=>{s=s.split(a).join(b)});return s.replace(/\s+/g,' ').trim()}
+// Corrector tolerante para respuestas escritas: acepta la respuesta si solo falta un apóstrofo
+// o hay un error de tipeo menor, y devuelve un consejo con la forma bien escrita.
+const LOOSE={whats:"what is",im:"i am",youre:"you are",theyre:"they are",hes:"he is",shes:"she is",dont:"do not",doesnt:"does not",didnt:"did not",isnt:"is not",arent:"are not",wasnt:"was not",werent:"we are not",cant:"cannot",wont:"will not",ive:"i have",youve:"you have",weve:"we have",theyve:"they have",havent:"have not",hasnt:"has not",wheres:"where is",thats:"that is",whos:"who is",theres:"there is",heres:"here is",lets:"let us",hows:"how is",couldnt:"could not",shouldnt:"should not",wouldnt:"would not",youll:"you will",theyll:"they will",itll:"it will",shell:"she will",youd:"you would",id:"i would",its:"it is",lets:"let us",hed:"he would",shed:"she would",wed:"we would",theyd:"they would",ill:"i will",well:"we will",hell:"he will",were:"we are"};
+function loose(s){return canon(s).replace(/'/g,'').split(' ').map(w=>LOOSE[w]||w).join(' ')}
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return m||n;const d=[];for(let i=0;i<=m;i++){d[i]=[i];for(let j=1;j<=n;j++)d[i][j]=i?0:j}
+ for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){const c=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[m][n]}
+const stem=w=>w.replace(/(ies|ied|ing|es|ed|est|er|s|d)$/,'');
+let VOC=null;function vocab(){if(VOC)return VOC;VOC=new Set('bought brought thought taught were where wear there their then than quite quiet live leave form from word world lose loose whose those these three tree through though walk work'.split(' '));Object.keys(COURSE).forEach(u=>COURSE[u].forEach(l=>l.cards.forEach(c=>{[].concat(c.acc||[],c.ans||[],c.o||[]).forEach(t=>{if(typeof t==='string')loose(t).split(' ').forEach(w=>VOC.add(w))})})));return VOC}
+function onlyTypo(x,y){ // x escrito, y esperado: ¿difieren solo por un error de tipeo (no gramatical)?
+ if(x===y)return true;if(y.length<5||Math.abs(x.length-y.length)>1)return false;
+ const [sh,lo]=x.length<y.length?[x,y]:[y,x];if(lo.startsWith(sh)&&/^(s|es|ed|d|ing|er|est|ies|ied)$/.test(lo.slice(sh.length)))return false;if(stem(x)===stem(y))return false; // cambia la terminación: es gramática, no tipeo
+ if(vocab().has(x))return false; // escribió otra palabra que existe (were/where, bought/brought)
+ const d=lev(x,y);return d<=(y.length>=9?2:1)}
+function checkTyped(raw,accs){
+ const v=canon(raw);for(const a of accs)if(canon(a)===v)return{ok:true,tip:''};
+ const lv=loose(raw);
+ for(const a of accs){if(loose(a)===lv)return{ok:true,tip:`Se escribe con apóstrofo: «${a}»`}}
+ for(const a of accs){const A=loose(a).split(' '),B=lv.split(' ');if(A.length!==B.length||A.length<2)continue;
+  let typos=0,bad=false;for(let i=0;i<A.length;i++){if(A[i]===B[i])continue;if(onlyTypo(B[i],A[i]))typos++;else{bad=true;break}}
+  if(!bad&&typos>0&&typos<=(A.length>=8?2:1))return{ok:true,tip:`Ojo con la ortografía, se escribe: «${a}»`}}
+ return{ok:false,tip:''}}
 let VOICE=null;const pv=()=>{if(!window.speechSynthesis)return;const v=speechSynthesis.getVoices();VOICE=v.find(x=>/en-GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null};
 if(window.speechSynthesis){pv();speechSynthesis.onvoiceschanged=pv}
 function say(t,rate,cb){if(S.silent||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';if(VOICE)u.voice=VOICE;u.rate=rate||S.rate;if(cb)u.onend=cb;speechSynthesis.speak(u)}
@@ -3582,17 +3603,18 @@ function check(){const c=CUR;let ok=false,ans='';
  if(c.t==='mc'||c.t==='listen'){ok=SEL===c.a;ans=c.o[c.a];document.querySelectorAll('.opt').forEach(o=>{o.disabled=true;if(+o.dataset.i===c.a)o.classList.add('ok');else if(+o.dataset.i===SEL)o.classList.add('no')})}
  else if(c.t==='tf'){ok=(SEL===0)===c.a;ans=c.a?'Verdadero':'Falso';document.querySelectorAll('.opt').forEach(o=>{o.disabled=true;const v=+o.dataset.i===0;if(v===c.a)o.classList.add('ok');else if(+o.dataset.i===SEL)o.classList.add('no')})}
  else if(c.t==='build'){const s=[...$('#built').children].map(x=>x.textContent).join(' ');ok=canon(s)===canon(c.ans);ans=c.ans;document.querySelectorAll('.w').forEach(w=>w.disabled=true)}
- else if(c.t==='type'){const raw=$('#tin').value;const v=canon(raw);const low=raw.toLowerCase().replace(/[’]/g,"'");const strip=x=>c.pre?x.replace(/^(it is|the time is) /,''):x;ok=c.free?(typeof c.free==='function'?c.free(low):c.free.test(' '+low)):c.acc.some(a=>strip(canon(a))===strip(v));if(ok&&c.must&&!c.must.test(raw)){ok=false}ans=c.free?c.e:c.acc[0];$('#tin').disabled=true}
+ else if(c.t==='type'){const raw=$('#tin').value;const v=canon(raw);const low=raw.toLowerCase().replace(/[’]/g,"'");const strip=x=>c.pre?x.replace(/^(it is|the time is) /,''):x;let TIP='';if(c.free)ok=typeof c.free==='function'?c.free(low):c.free.test(' '+low);else{ok=c.acc.some(a=>strip(canon(a))===strip(v));if(!ok){const r=checkTyped(c.pre?strip(canon(raw)):raw,c.pre?c.acc.map(a=>strip(canon(a))):c.acc);ok=r.ok;TIP=r.tip}}c._raw=raw;c._tip=TIP;if(ok&&c.must&&!c.must.test(raw)){ok=false}ans=c.free?c.e:c.acc[0];$('#tin').disabled=true}
  grade(ok,ans)}
 function grade(ok,ans){const c=CUR;
- if(P.mode==='exam'){logAns(c,ok);if(ok)P.ok++;else{P.bad++;P.wrong.push({c,ans})}P.k++;renderCard();return}
+ const raw=c._raw,tip=c._tip;c._raw=c._tip=undefined;
+ if(P.mode==='exam'){logAns(c,ok);if(ok){P.ok++;if(tip){P.tips=P.tips||[];P.tips.push({c,raw,tip})}}else{P.bad++;P.wrong.push({c,ans,raw})}P.k++;renderCard();return}
  beep(ok);logAns(c,ok);
  if(ok){P.ok++;P.combo++;const g=P.combo>=5?3:2;addXP(g);P.xp+=g;if(c.t==='build'||(c.t==='type'&&!c.free))say(ans)}
  else{P.bad++;P.combo=0;if(P.mode==='lesson'&&!P.requeued.has(c.id)){P.requeued.add(c.id);P.q.push(c)}}
- showSheet(ok,ok?pickPraise():'Respuesta correcta:',c.e,ok?'':ans)}
+ showSheet(ok,ok?(tip?'¡Bien! Casi perfecto':pickPraise()):'Respuesta correcta:',ok&&tip?tip:c.e,ok?'':ans,ok?'':raw)}
 const pickPraise=()=>["¡Excelente!","¡Muy bien!","¡Perfecto!","¡Correcto!","¡Así se hace!","¡Genial!"][Math.floor(Math.random()*6)];
-function showSheet(ok,title,ex,ans){const s=$('#sheet');s.className='sheet '+(ok?'ok':'no');
- s.innerHTML=`<h3>${ok?'✅':'❌'} ${esc(title)}</h3>${ans?`<div class="ans">${esc(ans)}</div>`:''}<div class="ex">${esc(ex||'')}</div><button class="b3" onclick="next()">Continuar</button>`;
+function showSheet(ok,title,ex,ans,raw){const s=$('#sheet');s.className='sheet '+(ok?'ok':'no');
+ s.innerHTML=`<h3>${ok?'✅':'❌'} ${esc(title)}</h3>${raw?`<div class="ex" style="opacity:.85">Escribiste: «${esc(raw)}»</div>`:''}${ans?`<div class="ans">${esc(ans)}</div>`:''}<div class="ex">${esc(ex||'')}</div><button class="b3" onclick="next()">Continuar</button>`;
  requestAnimationFrame(()=>s.classList.add('show'));$('#pfoot').innerHTML='';setBar()}
 function next(){if(window.speechSynthesis)speechSynthesis.cancel();P.k++;renderCard()}
 function dlNext(){const c=CUR,d=$('#dl');if(P.dl>=c.lines.length){next();return}const x=c.lines[P.dl];
@@ -3610,6 +3632,7 @@ function chNext(){const c=CUR,d=$('#dl'),st=c.steps[P.ch];
    $('#pbody').scrollTop=1e5})},800)}
 function chkMis(){const t=$('#mis');if(!t)return;S.missions=S.missions||{};S.missions[CUR.id]=t.value;save();const raw=t.value.replace(/[’]/g,"'"),v=raw.toLowerCase();
  let n=0;$('#mchk').innerHTML=CUR.checks.map(([l,f])=>{const ok=!!raw.trim()&&f(v,raw);if(ok)n++;return `<li class="${ok?'ok':''}">${l}</li>`}).join('');$('#go').disabled=n<CUR.min}
+function tipsHTML(){return P.tips&&P.tips.length?`<h3 style="margin-top:14px">Bien respondidas, pero se escriben mejor así</h3><div class="reslist">${P.tips.map(t=>`<div class="resi">${esc(t.c.q||'')}<br><span class="muted">Escribiste: «${esc(t.raw)}»</span><br><b>✓ ${esc(t.tip)}</b></div>`).join('')}</div>`:''}
 function finish(){const secs=Math.round((Date.now()-P.t0)/1000),acc=P.ok+P.bad?Math.round(P.ok/(P.ok+P.bad)*100):100,h=new Date().getHours();
  if(h>=21||h<6)S.night=true;
  S.secs=(S.secs||0)+Math.min(secs,3600);if(P.u){S.us=S.us||{};S.us[P.u]=(S.us[P.u]||0)+Math.min(secs,3600)}save();
@@ -3618,7 +3641,7 @@ function finish(){const secs=Math.round((Date.now()-P.t0)/1000),acc=P.ok+P.bad?M
   $('#pb').style.width='100%';
   $('#pbody').innerHTML=`<div class="celebrate center"><div class="trophy">${pass?'🎓':'📚'}</div><h1>${pass?`¡Aprobaste la Unidad ${P.u}!`:'Casi: te falta un poco'}</h1>
    <div class="bigpct" style="color:${pass?'var(--green-d)':'var(--red)'}">${acc}%</div><p class="muted">${pass?`+1 unidad para el 70% OFF.${COURSE[P.u+1]?` Se desbloqueó la Unidad ${P.u+1}.`:''}`:`Necesitas ${PASS}% para aprobar. Tus errores ya están en Practicar → Repaso.`}</p></div>
-   ${P.wrong.length?`<h3 style="margin-top:10px">Para revisar</h3><div class="reslist">${P.wrong.map(w=>`<div class="resi">${esc(w.c.q||w.c.es||w.c.say||'')}<br><b>✓ ${esc(w.ans)}</b><br><span class="muted">${esc(w.c.e)}</span></div>`).join('')}</div>`:''}`;
+   ${P.wrong.length?`<h3 style="margin-top:10px">Para revisar</h3><div class="reslist">${P.wrong.map(w=>`<div class="resi">${esc(w.c.q||w.c.es||w.c.say||'')}${w.raw?`<br><span class="muted">Escribiste: «${esc(w.raw)}»</span>`:''}<br><b>✓ ${esc(w.ans)}</b><br><span class="muted">${esc(w.c.e)}</span></div>`).join('')}</div>`:''}${tipsHTML()}`;
   $('#pfoot').innerHTML=pass?`<button class="b3" onclick="closePlayer()">Continuar</button>`:`<button class="b3 sun" onclick="closePlayer();location.hash='#practice'">Ir a repasar</button>`;return}
  if(P.mode==='lesson'){const bonus=10+(P.bad===0?5:0);addXP(bonus);P.xp+=bonus;S.lessons[P.l.id]=Math.max(S.lessons[P.l.id]||0,acc);save()}
  if(P.mode==='review'){S.reviewsDone=(S.reviewsDone||0)+1;addXP(5);P.xp+=5;save()}
@@ -3642,7 +3665,7 @@ function tq(){const q=PLACE[TT.u][TT.i];$('#pb').style.width=Math.round(((TT.u-1
  $('#pbody').innerHTML=`<div class="kind">Bloque ${TT.u} de 15</div><div class="qq">${esc(q.q)}</div><div class="opts">${shuffle(q.o.map((x,i)=>({x,i}))).map((y,n)=>`<button class="opt" data-i="${y.i}" onclick="pick(this)"><span class="k">${n+1}</span>${esc(y.x)}</button>`).join('')}</div>`;
  $('#pfoot').innerHTML=`<button class="b3" id="go" disabled onclick="ta()">Siguiente</button><button class="b3 ghost" style="margin-top:10px;min-height:44px;font-size:13px" onclick="ta(true)">No lo sé</button>`}
 function ta(skip){const q=PLACE[TT.u][TT.i];let ok=false;
- if(!skip)ok=q.acc?q.acc.some(a=>canon(a)===canon($('#tin').value)):SEL===0;
+ if(!skip)ok=q.acc?checkTyped($('#tin').value,q.acc).ok:SEL===0;
  if(ok)TT.hits++;
  if(TT.i<2){TT.i++;return tq()}
  if(TT.hits===3){TT.mastered.push(TT.u);TT.fails=0}else TT.fails++;TT.hits=0;TT.i=0;TT.u++;
@@ -3691,7 +3714,7 @@ function finishFinal(acc){const by=finalByUnit(),failU=by.filter(x=>x.pct<FINAL_
  $('#pbody').innerHTML=`<div class="celebrate center"><div class="trophy">${pass?'🏆':'📚'}</div><h1>${pass?'¡Aprobaste el examen final!':'Todavía no: repasa y vuelve'}</h1>
   <div class="bigpct" style="color:${pass?'var(--green-d)':'var(--red)'}">${acc}%</div><p class="muted">${why}</p></div>
   ${weak.length?`<h3 style="margin-top:10px">${pass?'Para reforzar':'Qué repasar antes de volver a rendir'}</h3><p class="muted" style="margin:0 0 8px">${pass?'Aprobaste, pero en estas unidades te conviene repasar.':'Repasa las lecciones de estas unidades y practica su examen. Después vuelve a rendir el final: cada intento trae preguntas distintas.'}</p><div class="reslist">${weak.map(row).join('')}</div>`:''}
-  ${P.wrong.length?`<h3 style="margin-top:14px">Tus errores</h3><div class="reslist">${P.wrong.map(w=>`<div class="resi"><span class="muted">Unidad ${w.c.u}</span><br>${esc(w.c.q||w.c.es||w.c.say||'')}<br><b>✓ ${esc(w.ans)}</b><br><span class="muted">${esc(w.c.e||'')}</span></div>`).join('')}</div>`:''}`;
+  ${P.wrong.length?`<h3 style="margin-top:14px">Tus errores</h3><div class="reslist">${P.wrong.map(w=>`<div class="resi"><span class="muted">Unidad ${w.c.u}</span><br>${esc(w.c.q||w.c.es||w.c.say||'')}${w.raw?`<br><span class="muted">Escribiste: «${esc(w.raw)}»</span>`:''}<br><b>✓ ${esc(w.ans)}</b><br><span class="muted">${esc(w.c.e||'')}</span></div>`).join('')}</div>`:''}${tipsHTML()}`;
  $('#pfoot').innerHTML=pass?`<button class="b3" onclick="closePlayer();location.hash='#certificate'">Ver mi certificado</button>`:`<button class="b3 sun" onclick="closePlayer();location.hash='#learn'">Ir a repasar</button>`}
 function dl(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 function certCode(){const s=(S.profile.name||'')+(S.final?S.final.date+S.final.pct:'');let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;return 'IPV-'+String(h%1000000).padStart(6,'0')}
