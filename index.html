@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inglés para la vida · Curso de inglés A1 · Cuatrimestre de verano</title>
+<meta name="description" content="Aprende inglés A1 desde el celular: 15 unidades, 151 lecciones, examen final y certificado propio. Pago único, 4 meses de acceso.">
+<meta property="og:title" content="Inglés para la vida · Cuatrimestre de verano">
+<meta property="og:description" content="Pago único de $22.250 con descuento de Navidad. 4 meses de acceso al curso A1.">
+<meta property="og:image" content="assets/landing/hero.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0A1A3F;--deep:#061030;--red:#D2102E;--red2:#ff3b57;--white:#fff;--gold:#F4C15A;--ink:#0d1b3d;--soft:#EEF2FB}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--deep);color:var(--white);line-height:1.5;overflow-x:hidden}
+h1,h2,h3,.big{font-family:'Archivo',sans-serif;letter-spacing:-.02em}
+a{color:inherit}
+html[lang=es] .en,html[lang=en] .es{display:none!important}
+
+/* top bar */
+.top{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;background:rgba(6,16,48,.78);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08)}
+.logo{font-family:'Archivo';font-weight:900;font-size:18px;letter-spacing:-.02em}
+.logo b{color:var(--red2)}
+.top nav{display:flex;align-items:center;gap:8px}
+.pill{border:1.5px solid rgba(255,255,255,.35);border-radius:99px;padding:7px 14px;font-weight:700;font-size:13px;text-decoration:none;background:none;color:#fff;cursor:pointer}
+.pill.solid{background:var(--red);border-color:var(--red)}
+.lang{display:flex;border:1.5px solid rgba(255,255,255,.35);border-radius:99px;overflow:hidden}
+.lang button{background:none;border:0;color:#fff;font-weight:700;font-size:12px;padding:7px 11px;cursor:pointer}
+html[lang=es] .lang [data-set=es],html[lang=en] .lang [data-set=en]{background:#fff;color:var(--navy)}
+
+/* hero */
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;padding:110px 6vw 60px;background:var(--navy);isolation:isolate;overflow:hidden}
+.hero>picture>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center;z-index:-2}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(6,16,48,.92) 0%,rgba(6,16,48,.55) 45%,rgba(6,16,48,0) 70%)}
+.hero-in{max-width:640px}
+.tag{display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--navy);font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;padding:7px 14px;border-radius:99px}
+.tag i{width:9px;height:9px;border-radius:50%;background:var(--red);display:block}
+.hero h1{font-size:clamp(40px,6.4vw,84px);line-height:.98;margin:18px 0 12px;font-weight:900}
+.hero h1 em{font-style:normal;color:var(--red2)}
+.lead{font-size:clamp(16px,1.7vw,20px);max-width:520px;color:#dbe4fb}
+.price{margin:26px 0 8px}
+.old{display:inline-block;margin-bottom:10px;font-family:'Archivo';font-weight:700;font-size:clamp(18px,2.2vw,26px);color:#b9c6e6;text-decoration:line-through;text-decoration-color:var(--red2);text-decoration-thickness:3px}
+.now{display:flex;align-items:flex-start;gap:8px;line-height:.9}
+.now .big{font-weight:900;font-size:clamp(76px,15vw,170px);color:#fff;text-shadow:0 6px 40px rgba(210,16,46,.45)}
+.now small{font-weight:800;font-size:clamp(14px,1.6vw,20px);margin-top:.8em;color:var(--gold)}
+.ribbon{display:inline-flex;align-items:center;gap:10px;margin:12px 0 4px;background:var(--red);padding:8px 18px 8px 10px;border-radius:8px 99px 99px 8px;font-weight:800;font-size:clamp(14px,1.5vw,17px);box-shadow:0 8px 24px rgba(210,16,46,.4);position:relative}
+.ribbon svg{width:34px;height:26px;flex:none}
+.ribbon b{color:var(--gold)}
+.once{font-weight:700;color:#e8eeff;margin-top:10px;font-size:clamp(15px,1.5vw,18px)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.btn{display:inline-block;font-family:'Archivo';font-weight:800;font-size:18px;text-decoration:none;padding:16px 30px;border-radius:14px;background:var(--red);color:#fff;box-shadow:0 10px 30px rgba(210,16,46,.45);transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;border:2px solid rgba(255,255,255,.5);box-shadow:none}
+.scroll{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#cdd8f5;display:flex;flex-direction:column;align-items:center;gap:6px}
+.scroll:after{content:"";width:2px;height:28px;background:linear-gradient(#fff,transparent);animation:dr 1.6s infinite}
+@keyframes dr{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* story (scroll) */
+.story{background:var(--white);color:var(--ink);position:relative}
+.story-h{text-align:center;padding:90px 6vw 20px}
+.kick{font-weight:800;color:var(--red);letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+.story-h h2,.sec h2{font-size:clamp(30px,4.6vw,56px);line-height:1.02;font-weight:900;margin-top:8px}
+.story-grid{display:grid;grid-template-columns:1fr 1fr;max-width:1100px;margin:0 auto;padding:0 6vw}
+.phone-col{position:relative}
+.phone-sticky{position:sticky;top:0;height:100svh;display:flex;align-items:center;justify-content:center}
+.phone{position:relative;width:min(300px,78%);aspect-ratio:390/844;border-radius:42px;background:#0b1430;padding:10px;box-shadow:0 40px 80px rgba(10,26,63,.35),0 0 0 2px #1b2a55}
+.phone::before{content:"";position:absolute;top:16px;left:50%;transform:translateX(-50%);width:84px;height:20px;border-radius:99px;background:#0b1430;z-index:3}
+.phone .scr{position:relative;width:100%;height:100%;border-radius:32px;overflow:hidden;background:#fff6e8}
+.phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.03);transition:opacity .5s,transform .7s}
+.phone img.on{opacity:1;transform:none}
+.steps{padding:0 0 0 4vw}
+.step{min-height:100svh;display:flex;flex-direction:column;justify-content:center;opacity:.25;transition:opacity .4s}
+.step.on{opacity:1}
+.step .n{font-family:'Archivo';font-weight:900;font-size:clamp(70px,10vw,130px);line-height:.8;color:var(--soft);-webkit-text-stroke:2px var(--red)}
+.step h3{font-size:clamp(26px,3.4vw,42px);font-weight:900;line-height:1.05;margin:14px 0 10px}
+.step p{font-size:clamp(16px,1.6vw,19px);color:#3b4a73;max-width:420px}
+
+/* generic sections */
+.sec{padding:90px 6vw;max-width:1200px;margin:0 auto}
+.dark{background:var(--navy)}
+.bleed{max-width:none;background:var(--navy)}
+.bleed>.in{max-width:1200px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:34px}
+.stat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:24px 16px;text-align:center}
+.stat b{display:block;font-family:'Archivo';font-weight:900;font-size:clamp(38px,5vw,64px);color:var(--gold);line-height:1}
+.stat span{font-weight:700;color:#d6e0fb;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}
+.card{background:#fff;color:var(--ink);border-radius:22px;padding:26px;border-top:6px solid var(--red)}
+.card:nth-child(even){border-top-color:var(--navy)}
+.card .ic{font-size:34px}
+.card h3{font-size:21px;font-weight:900;margin:10px 0 6px}
+.card p{color:#44527a;font-size:15.5px}
+.light{background:var(--soft);color:var(--ink);max-width:none}
+.light>.in{max-width:1200px;margin:0 auto}
+.tl{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:38px;position:relative}
+.tl .p{padding:0 18px 0 0;position:relative}
+.tl .dot{width:46px;height:46px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-family:'Archivo';font-weight:900;font-size:20px;margin-bottom:14px;position:relative;z-index:1}
+.tl .p:not(:last-child):before{content:"";position:absolute;top:22px;left:46px;right:0;height:3px;background:repeating-linear-gradient(90deg,var(--navy) 0 8px,transparent 8px 14px)}
+.tl h3{font-size:20px;font-weight:900;margin-bottom:6px}
+.tl p{color:#44527a}
+
+/* final price */
+.final{position:relative;text-align:center;padding:100px 6vw;background:radial-gradient(circle at 50% 0%,#14307a 0,var(--navy) 55%,var(--deep) 100%);overflow:hidden}
+.final:before,.final:after{content:"";position:absolute;left:0;right:0;height:14px;background:linear-gradient(90deg,var(--red) 0 33%,#fff 33% 66%,var(--red) 66%)}
+.final:before{top:0}.final:after{bottom:0}
+.final .now{justify-content:center}
+.final .ribbon{margin:16px auto}
+.faq{max-width:820px;margin:0 auto}
+.faq details{background:#fff;border-radius:16px;margin-top:12px;padding:18px 22px;color:var(--ink)}
+.faq summary{font-weight:800;font-size:18px;cursor:pointer;font-family:'Archivo'}
+.faq p{margin-top:10px;color:#44527a}
+footer{padding:34px 6vw 90px;text-align:center;color:#9fb0d8;font-size:14px;background:var(--deep)}
+.sticky-cta{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 14px;background:rgba(6,16,48,.92);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:space-between;gap:10px;transform:translateY(110%);transition:transform .3s}
+.sticky-cta.show{transform:none}
+.sticky-cta .p{font-family:'Archivo';font-weight:900;font-size:22px;line-height:1}
+.sticky-cta .p s{display:block;font-size:12px;color:#b9c6e6;font-weight:700}
+.sticky-cta .btn{padding:12px 22px;font-size:16px}
+
+@media(max-width:820px){
+  .top .pill.hide-m{display:none}
+  .hero{display:block;min-height:auto;padding:0;background:var(--navy)}
+  .hero>picture>img{position:relative;display:block;width:100%;height:54vh;min-height:300px;object-position:center}
+  .hero::after{inset:auto;left:0;right:0;top:calc(54vh - 90px);height:90px;background:linear-gradient(transparent,var(--navy))}
+  .hero-in{position:relative;padding:0 6vw 64px;margin-top:-40px;z-index:1}
+  .scroll{display:none}
+  .story-grid{grid-template-columns:1fr;padding:0}
+  .phone-col{position:sticky;top:56px;z-index:2;height:50svh;background:linear-gradient(#fff 85%,transparent)}
+  .phone-sticky{position:static;height:100%;padding-top:6px}
+  .phone{height:100%;width:auto;aspect-ratio:390/844}
+  .steps{padding:0 6vw}
+  .step{min-height:62svh;justify-content:flex-start;padding-top:24px}
+  .step .n{font-size:64px}
+  .stats{grid-template-columns:1fr 1fr}
+  .cards{grid-template-columns:1fr}
+  .tl{grid-template-columns:1fr;gap:26px}
+  .tl .p:not(:last-child):before{display:none}
+  .sticky-cta{display:flex}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="logo"><b>Inglés</b> para la vida</div>
+  <nav>
+    <div class="lang"><button data-set="es">ES</button><button data-set="en">EN</button></div>
+    <a class="pill hide-m" href="login.php"><span class="es">Ya tengo cuenta</span><span class="en">Log in</span></a>
+    <a class="pill solid" href="buy.php"><span class="es">Comprar</span><span class="en">Buy</span></a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <picture><source media="(max-width:820px)" srcset="assets/landing/hero-m.webp"><img src="assets/landing/hero.webp" alt="" fetchpriority="high"></picture>
+  <div class="hero-in">
+    <span class="tag"><i></i><span class="es">Cuatrimestre de verano · Nivel A1</span><span class="en">Summer term · Level A1</span></span>
+    <h1><span class="es">Tu inglés <em>despega</em> este verano.</span><span class="en">Your English <em>takes off</em> this summer.</span></h1>
+    <p class="lead"><span class="es">Curso A1 completo en tu celular: 15 unidades, ejercicios, escucha, conversación, examen final y certificado.</span><span class="en">A full A1 course on your phone: 15 units, exercises, listening, conversation, a final exam and a certificate.</span></p>
+
+    <div class="price">
+      <div class="old">$32.700</div>
+      <div class="now"><span class="big">$22.250</span><small>ARS</small></div>
+      <div class="ribbon">
+        <svg viewBox="0 0 34 26" aria-hidden="true"><path d="M17 13 4 3c-3 4-3 14 0 20l13-10z" fill="#fff"/><path d="M17 13 30 3c3 4 3 14 0 20L17 13z" fill="#fff"/><path d="M17 13 4 3c-1 3-1 8 0 11z" fill="#e8c9ce"/><path d="M17 13 30 3c1 3 1 8 0 11z" fill="#e8c9ce"/><circle cx="17" cy="13" r="4.2" fill="#F4C15A"/><path d="M15 17l-4 8M19 17l4 8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <span class="es">Descuento de Navidad <b>−32%</b> · ahorras $10.450</span>
+        <span class="en">Christmas discount <b>−32%</b> · you save $10,450</span>
+      </div>
+      <div class="once"><span class="es">Pago único · matrícula de 4 meses (un cuatrimestre de verano)</span><span class="en">One single payment · a 4-month enrolment (one summer term)</span></div>
+    </div>
+
+    <div class="cta">
+      <a class="btn" href="buy.php"><span class="es">Quiero mi lugar</span><span class="en">I want my spot</span></a>
+      <a class="btn ghost" href="#como"><span class="es">Mira cómo se aprende</span><span class="en">See how you learn</span></a>
+    </div>
+  </div>
+  <div class="scroll"><span class="es">Desliza</span><span class="en">Scroll</span></div>
+</section>
+
+<!-- STORY / SCROLL -->
+<section class="story" id="como">
+  <div class="story-h">
+    <div class="kick"><span class="es">Dentro de la app</span><span class="en">Inside the app</span></div>
+    <h2><span class="es">Así aprendes, paso a paso.</span><span class="en">This is how you learn, step by step.</span></h2>
+  </div>
+  <div class="story-grid">
+    <div class="phone-col">
+      <div class="phone-sticky">
+        <div class="phone"><div class="scr">
+          <img class="on" src="assets/landing/app-teach.webp" alt="Lección con ejemplos">
+          <img src="assets/landing/app-build.webp" alt="Armar la frase">
+          <img src="assets/landing/app-match.webp" alt="Unir parejas">
+          <img src="assets/landing/app-cele.webp" alt="Lección completada">
+          <img src="assets/landing/app-progress.webp" alt="Tu progreso">
+        </div></div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step on" data-i="0"><div class="n">1</div>
+        <h3><span class="es">Aprendes con situaciones reales</span><span class="en">You learn with real situations</span></h3>
+        <p><span class="es">Cada lección parte de una escena: saludar, viajar, pedir. Ves la frase, su significado, cómo se pronuncia y por qué se dice así.</span><span class="en">Every lesson starts from a scene: greeting, travelling, ordering. You see the phrase, its meaning, how to pronounce it and why it is said that way.</span></p></div>
+      <div class="step" data-i="1"><div class="n">2</div>
+        <h3><span class="es">Armas las frases tú mismo</span><span class="en">You build the sentences yourself</span></h3>
+        <p><span class="es">Tocas las palabras y construyes la oración en inglés. No memorizas: practicas hasta que sale solo.</span><span class="en">Tap the words and build the sentence in English. You don't memorise: you practise until it comes naturally.</span></p></div>
+      <div class="step" data-i="2"><div class="n">3</div>
+        <h3><span class="es">Unes, escuchas, escribes, conversas</span><span class="en">Match, listen, write, chat</span></h3>
+        <p><span class="es">Ejercicios variados en cada unidad: parejas, escucha, escritura y charlas guiadas para perder el miedo a hablar.</span><span class="en">Varied exercises in every unit: matching, listening, writing and guided chats to lose the fear of speaking.</span></p></div>
+      <div class="step" data-i="3"><div class="n">4</div>
+        <h3><span class="es">Cada lección suma</span><span class="en">Every lesson counts</span></h3>
+        <p><span class="es">Corrección al instante, puntos, racha diaria y logros. Sabes cómo te fue y qué repasar.</span><span class="en">Instant feedback, points, daily streak and achievements. You know how you did and what to review.</span></p></div>
+      <div class="step" data-i="4"><div class="n">5</div>
+        <h3><span class="es">Ves tu progreso real</span><span class="en">You see your real progress</span></h3>
+        <p><span class="es">Unidades, horas practicadas y logros. Al final, examen final y un certificado propio de la app con tu nombre.</span><span class="en">Units, hours practised and achievements. At the end, a final exam and an app certificate with your name.</span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="bleed"><div class="in sec">
+  <div class="kick" style="color:var(--gold)"><span class="es">El curso en números</span><span class="en">The course in numbers</span></div>
+  <h2><span class="es">Un nivel A1 completo, de cero.</span><span class="en">A full A1 level, from zero.</span></h2>
+  <div class="stats">
+    <div class="stat"><b>15</b><span class="es">unidades</span><span class="en">units</span></div>
+    <div class="stat"><b>150+</b><span class="es">lecciones</span><span class="en">lessons</span></div>
+    <div class="stat"><b>45</b><span class="es">preguntas en el examen final</span><span class="en">final-exam questions</span></div>
+    <div class="stat"><b>4</b><span class="es">meses de acceso</span><span class="en">months of access</span></div>
+  </div>
+</div></section>
+
+<!-- INCLUDES -->
+<section class="sec" style="color:#fff">
+  <div class="kick" style="color:var(--red2)"><span class="es">Qué incluye</span><span class="en">What's included</span></div>
+  <h2><span class="es">Todo en un solo pago.</span><span class="en">Everything in one payment.</span></h2>
+  <div class="cards">
+    <div class="card"><div class="ic">🧭</div><h3><span class="es">Plan de 15 unidades</span><span class="en">15-unit plan</span></h3><p><span class="es">Del primer saludo a hablar del pasado y de tus planes. Ordenado, sin que te pierdas.</span><span class="en">From your first hello to talking about the past and your plans. Well ordered, so you never get lost.</span></p></div>
+    <div class="card"><div class="ic">🎧</div><h3><span class="es">Escucha y conversación</span><span class="en">Listening and conversation</span></h3><p><span class="es">Practicas entender y responder, no solo leer reglas.</span><span class="en">You practise understanding and answering, not just reading rules.</span></p></div>
+    <div class="card"><div class="ic">📝</div><h3><span class="es">Examen final</span><span class="en">Final exam</span></h3><p><span class="es">45 preguntas. Apruebas con 80 % y cierras el nivel.</span><span class="en">45 questions. Pass with 80% and close the level.</span></p></div>
+    <div class="card"><div class="ic">🎓</div><h3><span class="es">Certificado con tu nombre</span><span class="en">Certificate with your name</span></h3><p><span class="es">Certificado propio de la app, descargable. No es una certificación oficial.</span><span class="en">The app's own certificate, downloadable. It is not an official certification.</span></p></div>
+    <div class="card"><div class="ic">📄</div><h3><span class="es">Resumen de estudio</span><span class="en">Study summary</span></h3><p><span class="es">Descargas tus horas practicadas, tu plan completo y lo que aprendiste.</span><span class="en">Download your hours practised, your full plan and what you learned.</span></p></div>
+    <div class="card"><div class="ic">💾</div><h3><span class="es">Tu progreso queda guardado</span><span class="en">Your progress is saved</span></h3><p><span class="es">Entras con tu cuenta desde el celular o la compu y sigues donde lo dejaste.</span><span class="en">Log in from your phone or computer and carry on where you left off.</span></p></div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="light sec"><div class="in">
+  <div class="kick"><span class="es">Cómo funciona el cuatrimestre</span><span class="en">How the term works</span></div>
+  <h2><span class="es">Pagas una vez. Sin suscripción.</span><span class="en">Pay once. No subscription.</span></h2>
+  <div class="tl">
+    <div class="p"><div class="dot">1</div><h3><span class="es">Pagas y entras</span><span class="en">Pay and start</span></h3><p><span class="es">Con PayPal o Mercado Pago. Tu cuenta se activa al confirmarse el pago.</span><span class="en">With PayPal or Mercado Pago. Your account activates once the payment is confirmed.</span></p></div>
+    <div class="p"><div class="dot">2</div><h3><span class="es">4 meses para estudiar</span><span class="en">4 months to study</span></h3><p><span class="es">Todo el curso abierto durante un cuatrimestre de verano.</span><span class="en">The whole course open for one summer term.</span></p></div>
+    <div class="p"><div class="dot">3</div><h3><span class="es">Tu progreso no se pierde</span><span class="en">Your progress is never lost</span></h3><p><span class="es">Si termina el plazo, la app se suspende pero guarda tus datos. Renuevas 4 meses más o pasas al A2 cuando esté disponible.</span><span class="en">If the term ends, the app is suspended but keeps your data. Renew for 4 more months or move on to A2 when it is available.</span></p></div>
+  </div>
+</div></section>
+
+<!-- FINAL PRICE -->
+<section class="final">
+  <div class="kick" style="color:var(--gold)"><span class="es">Oferta de Navidad</span><span class="en">Christmas offer</span></div>
+  <h2 style="font-size:clamp(28px,4vw,48px);margin:8px 0 18px;font-weight:900"><span class="es">Tu matrícula de verano</span><span class="en">Your summer enrolment</span></h2>
+  <div class="old">$32.700</div>
+  <div class="now"><span class="big" style="font-size:clamp(70px,13vw,150px)">$22.250</span><small>ARS</small></div>
+  <div class="ribbon">
+    <svg viewBox="0 0 34 26" aria-hidden="true"><path d="M17 13 4 3c-3 4-3 14 0 20l13-10z" fill="#fff"/><path d="M17 13 30 3c3 4 3 14 0 20L17 13z" fill="#fff"/><circle cx="17" cy="13" r="4.2" fill="#F4C15A"/><path d="M15 17l-4 8M19 17l4 8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <span class="es">−32% · ahorras $10.450</span><span class="en">−32% · you save $10,450</span>
+  </div>
+  <div class="once"><span class="es">Pago único · 4 meses de acceso</span><span class="en">One payment · 4 months of access</span></div>
+  <div class="cta" style="justify-content:center"><a class="btn" href="buy.php"><span class="es">Quiero mi lugar</span><span class="en">I want my spot</span></a></div>
+</section>
+
+<!-- FAQ -->
+<section class="sec" style="background:var(--navy);max-width:none"><div class="faq">
+  <h2 style="text-align:center;margin-bottom:10px"><span class="es">Preguntas frecuentes</span><span class="en">FAQ</span></h2>
+  <details><summary><span class="es">¿Necesito saber algo de inglés?</span><span class="en">Do I need any English?</span></summary><p><span class="es">No. Es nivel A1: empieza desde cero.</span><span class="en">No. It is level A1: it starts from zero.</span></p></details>
+  <details><summary><span class="es">¿Es una suscripción?</span><span class="en">Is it a subscription?</span></summary><p><span class="es">No. Pagas una sola vez y tienes 4 meses de acceso. Nada se cobra solo.</span><span class="en">No. You pay once and get 4 months of access. Nothing is charged automatically.</span></p></details>
+  <details><summary><span class="es">¿Qué pasa cuando terminan los 4 meses?</span><span class="en">What happens after the 4 months?</span></summary><p><span class="es">La app se suspende, pero tu progreso y tus datos quedan guardados. Puedes comprar 4 meses más o, si terminaste, pasar al A2 cuando esté disponible.</span><span class="en">The app is suspended, but your progress and data are kept. You can buy 4 more months or, if you finished, move on to A2 when it is available.</span></p></details>
+  <details><summary><span class="es">¿El certificado es oficial?</span><span class="en">Is the certificate official?</span></summary><p><span class="es">No. Es un certificado propio de «Inglés para la vida», no una certificación oficial. Sirve como constancia de que completaste el curso.</span><span class="en">No. It is the own certificate of “Inglés para la vida”, not an official certification. It is proof that you completed the course.</span></p></details>
+  <details><summary><span class="es">¿En qué dispositivos funciona?</span><span class="en">Which devices does it work on?</span></summary><p><span class="es">Celular, tablet y computadora, desde el navegador. Entras con tu cuenta.</span><span class="en">Phone, tablet and computer, from the browser. Just log in with your account.</span></p></details>
+  <details><summary><span class="es">¿Cómo pago?</span><span class="en">How do I pay?</span></summary><p><span class="es">Con PayPal o Mercado Pago.</span><span class="en">With PayPal or Mercado Pago.</span></p></details>
+</div></section>
+
+<footer>
+  <div class="logo" style="color:#fff;margin-bottom:8px"><b>Inglés</b> para la vida</div>
+  <div>© <span id="y">2026</span> EstrategIA · <a href="login.php"><span class="es">Ya tengo cuenta</span><span class="en">Log in</span></a></div>
+</footer>
+
+<div class="sticky-cta" id="sc">
+  <div class="p"><s>$32.700</s>$22.250</div>
+  <a class="btn" href="buy.php"><span class="es">Quiero mi lugar</span><span class="en">I want my spot</span></a>
+</div>
+
+<script>
+(function(){
+  var d=document.documentElement,L='ipv_lang';
+  function setLang(l){d.lang=l;try{localStorage.setItem(L,l)}catch(e){}}
+  var s;try{s=localStorage.getItem(L)}catch(e){}
+  setLang(s||((navigator.language||'es').slice(0,2)==='en'?'en':'es'));
+  document.querySelectorAll('[data-set]').forEach(function(b){b.onclick=function(){setLang(b.dataset.set)}});
+  document.getElementById('y').textContent=new Date().getFullYear();
+
+  var steps=[].slice.call(document.querySelectorAll('.step')),imgs=[].slice.call(document.querySelectorAll('.phone img'));
+  function act(i){steps.forEach(function(x,k){x.classList.toggle('on',k===i)});imgs.forEach(function(x,k){x.classList.toggle('on',k===i)})}
+  function pick(){
+    var mid=innerHeight*(innerWidth<=820?.72:.5),best=0,bd=1e9;
+    steps.forEach(function(x,k){var r=x.getBoundingClientRect(),c=innerWidth<=820?r.top+60:r.top+r.height/2,dd=Math.abs(c-mid);if(dd<bd){bd=dd;best=k}});
+    act(best);
+  }
+  var sc=document.getElementById('sc'),hero=document.getElementById('top');
+  function onS(){pick();sc.classList.toggle('show',hero.getBoundingClientRect().bottom<0)}
+  addEventListener('scroll',onS,{passive:true});addEventListener('resize',onS);onS();
+})();
+</script>
+</body>
+</html>
