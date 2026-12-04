@@ -3320,7 +3320,7 @@ UNIT15.push({id:"u15ex",icon:"🎓",t:"Examen de la unidad",exam:1,cards:[
    ========================================================= */
 const SRV=window.IPV||null;
 const KEY=SRV?"esa_a1_u"+SRV.uid:"esa_a1_v3";
-const fresh=()=>({onb:false,profile:{name:"",email:"",why:"",when:"",since:""},xp:0,days:{},lessons:{},exams:{},test:null,rev:{},log:[],goal:20,mission:"",sound:true,silent:false,rate:.92,big:false,reviewsDone:0,night:false,secs:0,us:{},final:null,missions:{}});
+const fresh=()=>({onb:false,profile:{name:"",email:"",why:"",when:"",since:""},xp:0,days:{},lessons:{},exams:{},test:null,rev:{},log:[],goal:20,mission:"",sound:true,silent:false,rate:.88,big:false,reviewsDone:0,night:false,secs:0,us:{},final:null,missions:{}});
 let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){S=fresh()}
 if(SRV&&SRV.state&&(SRV.state.__t||0)>(S.__t||0)){S=Object.assign(fresh(),SRV.state)}
 if(SRV&&!S.profile.email)S.profile.email=SRV.email;
@@ -3383,9 +3383,20 @@ function checkTyped(raw,accs){
   let typos=0,bad=false;for(let i=0;i<A.length;i++){if(A[i]===B[i])continue;if(onlyTypo(B[i],A[i]))typos++;else{bad=true;break}}
   if(!bad&&typos>0&&typos<=(A.length>=8?2:1))return{ok:true,tip:`Ojo con la ortografía, se escribe: «${a}»`}}
  return{ok:false,tip:''}}
-let VOICE=null;const pv=()=>{if(!window.speechSynthesis)return;const v=speechSynthesis.getVoices();VOICE=v.find(x=>/en-GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null};
+let VOICE=null;
+// Elige la voz en inglés más natural del equipo (o la que eligió el alumno en Perfil).
+const VBAD=/albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|fred|good news|hysterical|jester|junior|organ|princess|ralph|superstar|trinoids|whisper|wobble|zarvox|kathy|grandpa|grandma|rocko|shelley|reed|sandy|\bflo\b|eddy/i;
+function vScore(v){let n=0;if(VBAD.test(v.name))return -999;if(/natural|neural|premium|enhanced|mejorad|siri/i.test(v.name))n+=50;if(/google/i.test(v.name))n+=30;
+ if(/samantha|serena|kate|sonia|libby|martha|karen|tessa|moira|fiona|susan|zira|aria|jenny|emma|amy|stephanie|female|mujer/i.test(v.name))n+=25;
+ if(/en[-_]GB/i.test(v.lang))n+=15;else if(/en[-_]US/i.test(v.lang))n+=10;if(v.localService)n+=5;return n}
+function enVoices(){if(!window.speechSynthesis)return[];return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)&&!VBAD.test(v.name)).sort((a,b)=>vScore(b)-vScore(a))}
+const pv=()=>{const v=enVoices();VOICE=(S&&S.voiceName&&v.find(x=>x.name===S.voiceName))||v[0]||null};
 if(window.speechSynthesis){pv();speechSynthesis.onvoiceschanged=pv}
-function say(t,rate,cb){if(S.silent||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';if(VOICE)u.voice=VOICE;u.rate=rate||S.rate;if(cb)u.onend=cb;speechSynthesis.speak(u)}
+// «I» suelto (en tablas como «I / you / he») algunas voces lo leen mal: se pronuncia como «eye».
+const ttsFix=t=>String(t).replace(/\bI\b(?!['’]|\s+[a-z])/g,'eye').replace(/…/g,'');
+function say(t,rate,cb){if(S.silent||!window.speechSynthesis)return;speechSynthesis.cancel();if(!VOICE)pv();const u=new SpeechSynthesisUtterance(ttsFix(t));u.lang=VOICE?VOICE.lang:'en-GB';if(VOICE)u.voice=VOICE;u.rate=rate||S.rate;u.pitch=1;if(cb)u.onend=cb;speechSynthesis.speak(u)}
+function voiceRow(){const v=enVoices().slice(0,10);if(v.length<2)return'';const cur=VOICE?VOICE.name:'';
+ return `<div class="row"><span>🎙️ Voz<small>Elige la que mejor se entienda</small></span><select style="max-width:170px;padding:8px;border-radius:10px;border:2px solid #E3E8F4;font:inherit;font-size:14px" onchange="S.voiceName=this.value;save();pv();say('Hello! I am happy to help you. I, you, he, she.')">${v.map(x=>`<option value="${esc(x.name)}" ${x.name===cur?'selected':''}>${esc(x.name.replace(/\s*\(.*\)/,''))} · ${/GB/i.test(x.lang)?'🇬🇧':/US/i.test(x.lang)?'🇺🇸':x.lang}</option>`).join('')}</select></div>`}
 const spk=t=>S.silent?'':`<button class="spk" aria-label="Escuchar" onclick="event.stopPropagation();say(${esc(JSON.stringify(t))})">🔊</button>`;
 let AC=null;function beep(ok){if(!S.sound||S.silent)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;(ok?[660,880]:[300,220]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type=ok?'sine':'triangle';g.gain.setValueAtTime(.0001,t+i*.11);g.gain.exponentialRampToValueAtTime(.18,t+i*.11+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.11+.18);o.connect(g).connect(AC.destination);o.start(t+i*.11);o.stop(t+i*.11+.2)})}catch(e){}}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2300)}
@@ -3520,7 +3531,8 @@ function profile(){const pr=S.profile,perDay={10:5,20:10,30:15,50:25}[S.goal],le
  <div class="sec-t">Audio y pantalla</div><div class="card">
   ${sw('silent','🔇 Modo sin sonido','Para la noche o la calle: los ejercicios de escucha se leen','if(window.speechSynthesis)speechSynthesis.cancel()')}
   ${sw('sound','🎵 Sonidos de acierto y error','Campanitas al responder')}
-  <div class="row"><span>🐢 Velocidad de la voz<small>Más lenta ayuda al principio</small></span><div class="chipsel"><button class="${S.rate<.8?'on':''}" onclick="S.rate=.7;save();profile();say('Hello! Nice to meet you.')">Lenta</button><button class="${S.rate>=.8?'on':''}" onclick="S.rate=.92;save();profile();say('Hello! Nice to meet you.')">Normal</button></div></div>
+  <div class="row"><span>🐢 Velocidad de la voz<small>Más lenta ayuda al principio</small></span><div class="chipsel"><button class="${S.rate<.8?'on':''}" onclick="S.rate=.7;save();profile();say('Hello! Nice to meet you.')">Lenta</button><button class="${S.rate>=.8?'on':''}" onclick="S.rate=.88;save();profile();say('Hello! Nice to meet you.')">Normal</button></div></div>
+  ${voiceRow()}
   ${sw('big','🔠 Letra grande','Textos y botones más grandes',"document.body.classList.toggle('big',S.big)")}</div>
  <div class="sec-t">Nivel</div><div class="card">${S.test?`<p><b>Test de nivel:</b> ${S.test.mastered.length} unidad${S.test.mastered.length===1?'':'es'} superada${S.test.mastered.length===1?'':'s'} (${new Date(S.test.date+'T12:00').toLocaleDateString('es')}).</p>`:'<p>Todavía no hiciste el test de nivel.</p>'}
   <button class="b3 sky" onclick="startTest()">${S.test?'Repetir el test de nivel':'Hacer el test de nivel'}</button>
