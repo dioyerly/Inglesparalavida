@@ -1,0 +1,12 @@
+Options -Indexes
+DirectoryIndex index.php
+<FilesMatch "^(config(\.sample)?\.php|\.gitignore)$">
+  Require all denied
+</FilesMatch>
+RewriteEngine On
+RewriteRule ^(lib|private|sql|data)(/|$) - [F,L]
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
