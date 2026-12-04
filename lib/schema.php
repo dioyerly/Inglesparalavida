@@ -13,6 +13,8 @@ function ensure_schema(): void {
    amount DECIMAL(12,2) NOT NULL, currency VARCHAR(8) NOT NULL, status VARCHAR(16) NOT NULL DEFAULT 'pending', provider_ref VARCHAR(80) NOT NULL DEFAULT '',
    created INT NOT NULL, paid_at INT NOT NULL DEFAULT 0, months INT NOT NULL DEFAULT 4)$eng",
  "CREATE TABLE IF NOT EXISTS login_attempts (id $id, k VARCHAR(255) NOT NULL, t INT NOT NULL)$eng",
+ "CREATE TABLE IF NOT EXISTS comments (id $id, name VARCHAR(60) NOT NULL, body VARCHAR(700) NOT NULL, rating INT NOT NULL DEFAULT 5,
+   status VARCHAR(10) NOT NULL DEFAULT 'pending', created INT NOT NULL, ip_hash VARCHAR(64) NOT NULL DEFAULT '')$eng",
  "CREATE TABLE IF NOT EXISTS resets (id $id, user_id INT NOT NULL, token_hash VARCHAR(64) NOT NULL, expires INT NOT NULL)$eng",
     ];
     foreach ($t as $sql) db()->exec($sql);

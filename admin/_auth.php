@@ -5,7 +5,7 @@ function require_admin(): array { $a = admin_user(); if (!$a) redirect(base_url(
 function admin_head(string $title, string $on): void {
     page_head($title . ' · Admin');
     echo '<div class="wrap wide"><div class="logo"><b>Admin</b> ' . e(setting('app_name', 'Inglés para la vida')) . '</div><div class="nav">';
-    foreach (['index' => 'Resumen', 'settings' => 'Ajustes y pagos', 'users' => 'Usuarios', 'payments' => 'Pagos', 'password' => 'Mi contraseña'] as $k => $l)
+    foreach (['index' => 'Resumen', 'settings' => 'Ajustes y pagos', 'users' => 'Usuarios', 'payments' => 'Pagos', 'comments' => 'Comentarios', 'password' => 'Mi contraseña'] as $k => $l)
         echo '<a class="' . ($on === $k ? 'on' : '') . '" href="' . e(base_url()) . '/admin/' . ($k === 'index' ? '' : $k . '.php') . '">' . e($l) . '</a>';
     echo '<a href="' . e(base_url()) . '/admin/login.php?out=1">Salir</a></div>';
 }

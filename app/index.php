@@ -12,4 +12,7 @@ $marker = "<script>\nconst IMG=";
 $pos = strpos($html, $marker);
 if ($pos === false) { http_response_code(500); exit('Archivo de la app inválido.'); }
 header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: no-store');
+$head = '<link rel="manifest" href="' . e(base_url()) . '/manifest.webmanifest"><link rel="apple-touch-icon" href="' . e(base_url()) . '/assets/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Inglés para la vida"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">';
+$html = preg_replace('~<title>[^<]*</title>~', '<title>Inglés para la vida</title>' . $head, $html, 1);
+$pos = strpos($html, $marker);
 echo substr($html, 0, $pos) . $inject . substr($html, $pos);
