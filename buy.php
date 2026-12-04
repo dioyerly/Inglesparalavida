@@ -29,6 +29,6 @@ page_head('Comprar acceso');
 <label>Email</label><input type="email" name="email" required value="<?= e($_POST['email'] ?? '') ?>" autocomplete="email">
 <label>Contraseña (mínimo 8)</label><input type="password" name="password" required minlength="8" autocomplete="new-password">
 <label>Repite la contraseña</label><input type="password" name="password2" required minlength="8" autocomplete="new-password">
-<?= pay_buttons() ?></form>
+<?= pay_buttons() ?><p class="hint" style="text-align:center">Pago único, sin renovación automática. Al pagar aceptas los <a href="terminos.html" target="_blank">términos y condiciones</a> y la <a href="privacidad.html" target="_blank">política de privacidad</a>. Tienes 10 días para arrepentirte.</p></form>
 <p><a href="login.php">Ya tengo cuenta</a></p></div>
 <?php page_foot();

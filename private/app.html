@@ -3663,19 +3663,36 @@ const allDone=()=>UNITS.every(u=>COURSE[u.n]&&unitDone(u.n));
 function fmtT(s){s=s||0;const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?`${h} h ${m} min`:`${Math.max(m,s>0?1:0)} min`}
 const dateEs=k=>new Date(k+'T12:00').toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'});
 const lessonsTotal=()=>ALL().filter(l=>!l.exam).length;
-function buildFinal(){const q=[];Object.keys(COURSE).forEach(u=>{const ex=COURSE[u].find(l=>l.exam);if(ex)q.push(...shuffle(ex.cards.slice()).slice(0,3))});return shuffle(q)}
+// Examen final: FINAL_PER preguntas por unidad, tomadas de TODO el banco de la unidad (lecciones + examen),
+// con al menos 2 de producción (armar/escribir) y 1 de escucha. Cada intento sale distinto.
+const FINAL_PER=5,FINAL_MIN_UNIT=60,FINAL_CTX=/di[aá]logo|texto|historia|le[ií]ste|seg[uú]n/i;
+function finalPool(u){const seen=new Set(),out=[];COURSE[u].forEach(l=>l.cards.forEach(c=>{
+  if(!['mc','tf','build','type','listen'].includes(c.t)||c.free||FINAL_CTX.test(c.q||''))return;
+  const k=c.t+'|'+(c.q||'')+'|'+(c.es||'')+'|'+(c.say||'')+'|'+(c.ans||'');if(seen.has(k))return;seen.add(k);out.push(c)}));return out}
+function buildFinal(){const q=[];Object.keys(COURSE).forEach(u=>{u=+u;const pool=shuffle(finalPool(u)),pick=[],take=(f,n)=>{for(const c of pool){if(pick.length>=FINAL_PER||n<=0)break;if(!pick.includes(c)&&f(c)){pick.push(c);n--}}};
+  take(c=>c.t==='listen',1);take(c=>c.t==='build'||c.t==='type',2);take(c=>c.t==='mc'||c.t==='tf',1);take(()=>true,FINAL_PER);
+  pick.forEach(c=>q.push(Object.assign({},c,{u})))});return shuffle(q)}
+function finalByUnit(){const r={};P.q.forEach(c=>{r[c.u]=r[c.u]||{n:0,bad:0};r[c.u].n++});P.wrong.forEach(w=>{if(r[w.c.u])r[w.c.u].bad++});
+  return Object.keys(r).map(u=>({u:+u,n:r[u].n,ok:r[u].n-r[u].bad,pct:Math.round((r[u].n-r[u].bad)/r[u].n*100)}))}
+function unitTitle(u){const x=UNITS.find(y=>y.n===u);return x?x.t:''}
+function playUnitExam(u){const i=COURSE[u].findIndex(l=>l.exam);closePlayer();if(i>=0)setTimeout(()=>play(u,i),50)}
 function playFinal(){P=newP({mode:'exam',final:1,u:0,l:{id:'final'},q:buildFinal()});openPlayer()}
 function finalCard(){const ok=allDone(),f=S.final;
- return `<div class="sec-t">Final del curso</div><div class="card" style="text-align:center"><div style="font-size:44px">${f?'🏆':'🎓'}</div><h2 style="margin:6px 0">Examen final</h2><p class="muted" style="margin:0 0 12px">${f?`Aprobado con ${f.pct}%. ¡Felicitaciones!`:ok?`45 preguntas de las 15 unidades. Se aprueba con ${PASS}%.`:'Se desbloquea al aprobar las 15 unidades.'}</p>
+ return `<div class="sec-t">Final del curso</div><div class="card" style="text-align:center"><div style="font-size:44px">${f?'🏆':'🎓'}</div><h2 style="margin:6px 0">Examen final</h2><p class="muted" style="margin:0 0 12px">${f?`Aprobado con ${f.pct}%. ¡Felicitaciones!`:ok?`${FINAL_PER*15} preguntas, ${FINAL_PER} de cada unidad. Se aprueba con ${PASS}% en total y al menos ${FINAL_MIN_UNIT}% en cada unidad.`:'Se desbloquea al aprobar las 15 unidades.'}</p>${!f&&S.finalLast&&S.finalLast.weak&&S.finalLast.weak.length?`<div style="background:#FFF3CD;border-radius:12px;padding:10px 12px;margin:0 0 12px;text-align:left;font-weight:700;color:#6b4b00">📚 Antes de volver a rendir, repasa: ${S.finalLast.weak.map(u=>'Unidad '+u).join(', ')}.</div>`:''}
  ${ok?`<button class="b3" onclick="playFinal()">${f?'Repetir el examen':'Empezar el examen final'}</button>`:`<button class="b3 ghost" onclick="toast('Aprueba las 15 unidades para rendir el examen final')">🔒 Bloqueado</button>`}
  ${f?'<a class="b3 sun" href="#certificate" style="margin-top:10px">Ver mi certificado</a>':''}</div>`}
-function finishFinal(acc){const pass=acc>=PASS;
+function finishFinal(acc){const by=finalByUnit(),failU=by.filter(x=>x.pct<FINAL_MIN_UNIT),weak=by.filter(x=>x.pct<PASS).sort((a,b)=>a.pct-b.pct);
+ const pass=acc>=PASS&&!failU.length;
+ S.finalLast={date:dkey(),pct:acc,pass,weak:weak.map(x=>x.u)};
  if(pass){const first=!S.final;S.final={pct:Math.max((S.final&&S.final.pct)||0,acc),date:(S.final&&S.final.date)||dkey()};if(first)addXP(100);confetti()}save();
  $('#pb').style.width='100%';
- $('#pbody').innerHTML=`<div class="celebrate center"><div class="trophy">${pass?'🏆':'📚'}</div><h1>${pass?'¡Aprobaste el examen final!':'Casi: te falta un poco'}</h1>
-  <div class="bigpct" style="color:${pass?'var(--green-d)':'var(--red)'}">${acc}%</div><p class="muted">${pass?'Tu certificado y tu resumen de estudio ya están listos.':`Necesitas ${PASS}% para aprobar. Repasa y vuelve a intentarlo: puedes repetirlo cuando quieras.`}</p></div>
-  ${P.wrong.length?`<h3 style="margin-top:10px">Para revisar</h3><div class="reslist">${P.wrong.map(w=>`<div class="resi">${esc(w.c.q||w.c.es||w.c.say||'')}<br><b>✓ ${esc(w.ans)}</b><br><span class="muted">${esc(w.c.e)}</span></div>`).join('')}</div>`:''}`;
- $('#pfoot').innerHTML=pass?`<button class="b3" onclick="closePlayer();location.hash='#certificate'">Ver mi certificado</button>`:`<button class="b3 sun" onclick="closePlayer();location.hash='#practice'">Ir a repasar</button>`}
+ const why=pass?'Tu certificado y tu resumen de estudio ya están listos.':acc<PASS?`Necesitas ${PASS}% en total y al menos ${FINAL_MIN_UNIT}% en cada unidad.`:`Llegaste al ${PASS}% en total, pero en ${failU.length===1?'una unidad':'algunas unidades'} quedaste por debajo del ${FINAL_MIN_UNIT}%. Para aprobar hay que dominar todas.`;
+ const row=x=>`<div class="resi" style="display:flex;align-items:center;gap:10px"><div style="flex:1"><b>Unidad ${x.u}</b> · ${esc(unitTitle(x.u))}<br><span class="muted">${x.ok} de ${x.n} correctas · ${x.pct}%</span></div><span class="pill ${x.pct<FINAL_MIN_UNIT?'no':''}" style="${x.pct<FINAL_MIN_UNIT?'':'background:#FFF3CD;color:#8a6100'}">${x.pct<FINAL_MIN_UNIT?'Repasar sí o sí':'Reforzar'}</span><button class="b3 ghost" style="width:auto;padding:8px 12px;font-size:13px;margin:0" onclick="playUnitExam(${x.u})">Practicar</button></div>`;
+ $('#pbody').innerHTML=`<div class="celebrate center"><div class="trophy">${pass?'🏆':'📚'}</div><h1>${pass?'¡Aprobaste el examen final!':'Todavía no: repasa y vuelve'}</h1>
+  <div class="bigpct" style="color:${pass?'var(--green-d)':'var(--red)'}">${acc}%</div><p class="muted">${why}</p></div>
+  ${weak.length?`<h3 style="margin-top:10px">${pass?'Para reforzar':'Qué repasar antes de volver a rendir'}</h3><p class="muted" style="margin:0 0 8px">${pass?'Aprobaste, pero en estas unidades te conviene repasar.':'Repasa las lecciones de estas unidades y practica su examen. Después vuelve a rendir el final: cada intento trae preguntas distintas.'}</p><div class="reslist">${weak.map(row).join('')}</div>`:''}
+  ${P.wrong.length?`<h3 style="margin-top:14px">Tus errores</h3><div class="reslist">${P.wrong.map(w=>`<div class="resi"><span class="muted">Unidad ${w.c.u}</span><br>${esc(w.c.q||w.c.es||w.c.say||'')}<br><b>✓ ${esc(w.ans)}</b><br><span class="muted">${esc(w.c.e||'')}</span></div>`).join('')}</div>`:''}`;
+ $('#pfoot').innerHTML=pass?`<button class="b3" onclick="closePlayer();location.hash='#certificate'">Ver mi certificado</button>`:`<button class="b3 sun" onclick="closePlayer();location.hash='#learn'">Ir a repasar</button>`}
 function dl(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 function certCode(){const s=(S.profile.name||'')+(S.final?S.final.date+S.final.pct:'');let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;return 'IPV-'+String(h%1000000).padStart(6,'0')}
 function wrapT(c,t,x,y,mw,lh){const ws=t.split(' ');let l='';ws.forEach(w=>{const n=l?l+' '+w:w;if(c.measureText(n).width>mw&&l){c.fillText(l,x,y);y+=lh;l=w}else l=n});c.fillText(l,x,y);return y}
