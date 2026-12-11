@@ -354,3 +354,10 @@ h1,h2,h3{letter-spacing:-.02em;font-weight:800}
 .wchips span{background:#fff;border-radius:99px;padding:6px 10px;font:700 13px var(--fb);box-shadow:inset 0 0 0 1.5px var(--line)}
 .stop.gstation{background:linear-gradient(135deg,#fff7e3,#fff);box-shadow:inset 0 0 0 2px var(--sun)}
 .stop.gstation.done{box-shadow:inset 0 0 0 2px var(--green)}
+.howto{background:#fff;border-radius:16px;padding:10px 14px;margin:0 0 12px;box-shadow:inset 0 0 0 2px var(--sun);font-size:14px;color:var(--ink)}
+.howto>b{font:800 14px var(--fh);color:var(--navy)}
+.howto ol{margin:6px 0 0;padding-left:20px}
+.howto li{margin:3px 0}
+.wsg button.hint{animation:wshint .4s 4 alternate;background:var(--sun)}
+@keyframes wshint{to{transform:scale(1.18);box-shadow:0 0 0 3px var(--red)}}
+.wsl small{color:var(--mute);font-weight:600}

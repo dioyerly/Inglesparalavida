@@ -667,23 +667,54 @@
     const AB = 'ABCDEFGHIKLMNOPRSTUW';
     for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!grid[r][c]) grid[r][c] = AB[Math.floor(Math.random() * AB.length)];
     G = { kind: 'search', placed, found: 0, a: null, N };
-    gShell('🔎 Sopa de letras', `<p class="muted" style="margin-top:0">Busca las palabras en inglés (→ o ↓). Toca la primera letra y luego la última.</p>
+    gShell('🔎 Sopa de letras', `<div class="howto"><b>Cómo se juega</b>
+        <ol><li>Abajo están las pistas <b>en español</b>.</li><li>Busca esa palabra <b>en inglés</b> en la sopa. Está escrita de izquierda a derecha → o de arriba hacia abajo ↓.</li><li>Toca la <b>primera letra</b> y después la <b>última</b> (o toca todas sus letras en orden). Si es correcta, se pinta de verde.</li></ol></div>
       <div class="wsg" style="grid-template-columns:repeat(${N},1fr)">${grid.map((row, r) => row.map((ch, c) => `<button data-r="${r}" data-c="${c}" onclick="IPV2.wtap(this)">${ch}</button>`).join('')).join('')}</div>
-      <div class="wsl">${placed.map((p, i) => `<span id="wsl${i}">${p.w.e} ${esc(p.w.es)}</span>`).join('')}</div>`, '');
+      <p class="muted" id="wsmsg" style="text-align:center;margin:8px 0 0;font-size:14px;min-height:20px">Toca la primera letra de una palabra.</p>
+      <div class="wsl">${placed.map((p, i) => `<span id="wsl${i}">${p.w.e} ${esc(p.w.es)} <small>(${p.t.length} letras)</small></span>`).join('')}</div>
+      <button class="v2btn ghost sm" style="margin-top:10px" onclick="IPV2.whint()">💡 Pista: mostrar una primera letra</button>`, '');
     setPts(`0 / ${placed.length}`);
   }
+  const wcell = (r, c) => document.querySelector(`.wsg [data-r="${r}"][data-c="${c}"]`);
+  const wmsg = t => { const el = document.getElementById('wsmsg'); if (el) el.textContent = t; };
+  function wclear() { document.querySelectorAll('.wsg .sel').forEach(x => x.classList.remove('sel')); }
   function wtap(b) {
     if (!G || G.kind !== 'search') return;
-    if (!G.a) { G.a = b; b.classList.add('sel'); return; }
-    const a = G.a; G.a = null; a.classList.remove('sel');
-    const r1 = +a.dataset.r, c1 = +a.dataset.c, r2 = +b.dataset.r, c2 = +b.dataset.c;
-    const i = G.placed.findIndex(p => !p.ok && p.r === Math.min(r1, r2) && p.c === Math.min(c1, c2) && (p.h ? r1 === r2 && Math.abs(c2 - c1) === p.t.length - 1 : c1 === c2 && Math.abs(r2 - r1) === p.t.length - 1));
-    if (i < 0) { [a, b].forEach(x => { x.classList.add('bad'); setTimeout(() => x.classList.remove('bad'), 400); }); try { beep(false); } catch (e) {} return; }
-    const p = G.placed[i]; p.ok = true; G.found++;
-    for (let k = 0; k < p.t.length; k++) document.querySelector(`.wsg [data-r="${p.h ? p.r : p.r + k}"][data-c="${p.h ? p.c + k : p.c}"]`).classList.add('ok');
-    document.getElementById('wsl' + i).classList.add('ok'); document.getElementById('wsl' + i).innerHTML += ` = <b>${esc(p.w.en)}</b>`;
-    say(p.w.en); try { beep(true); } catch (e) {} setPts(`${G.found} / ${G.placed.length}`);
-    if (G.found === G.placed.length) { count('search'); setTimeout(() => gEnd(true, '¡Encontraste todas!', 'Ojo de detective.', 10, 'mareado'), 700); }
+    const r = +b.dataset.r, c = +b.dataset.c;
+    if (!G.a || (G.a.r === r && G.a.c === c && !G.len)) {
+      wclear();
+      if (G.a && G.a.r === r && G.a.c === c) { G.a = null; wmsg('Toca la primera letra de una palabra.'); return; }
+      G.a = { r, c }; G.len = 0; b.classList.add('sel'); wmsg('Bien. Ahora toca la última letra de esa palabra.'); return;
+    }
+    const s0 = G.a, h = r === s0.r, v = c === s0.c;
+    if (!h && !v) { wclear(); G.a = { r, c }; G.len = 0; b.classList.add('sel'); wmsg('Empezaste de nuevo desde esta letra.'); return; }
+    const r0 = Math.min(r, s0.r), c0 = Math.min(c, s0.c), len = (h ? Math.abs(c - s0.c) : Math.abs(r - s0.r)) + 1;
+    wclear(); for (let k = 0; k < len; k++) wcell(h ? r0 : r0 + k, h ? c0 + k : c0).classList.add('sel');
+    G.len = len;
+    const i = G.placed.findIndex(p => !p.ok && p.h === h && p.r === r0 && p.c === c0 && p.t.length === len);
+    if (i >= 0) {
+      wclear(); G.a = null; G.len = 0;
+      const p = G.placed[i]; p.ok = true; G.found++;
+      for (let k = 0; k < p.t.length; k++) wcell(p.h ? p.r : p.r + k, p.h ? p.c + k : p.c).classList.add('ok');
+      const sl = document.getElementById('wsl' + i); sl.classList.add('ok'); sl.innerHTML = `${p.w.e} ${esc(p.w.es)} = <b>${esc(p.w.en)}</b>`;
+      say(p.w.en); try { beep(true); } catch (e) {} setPts(`${G.found} / ${G.placed.length}`);
+      wmsg(`¡Muy bien! «${p.w.es}» es «${p.w.en}».`);
+      if (G.found === G.placed.length) { count('search'); setTimeout(() => gEnd(true, '¡Encontraste todas!', 'Ojo de detective.', 10, 'mareado'), 900); }
+      return;
+    }
+    // ¿va bien encaminado? (está tocando letra por letra una palabra)
+    const going = G.placed.some(p => !p.ok && p.h === h && p.r === r0 && p.c === c0 && len < p.t.length);
+    if (going && (r0 === s0.r && c0 === s0.c)) { wmsg('Sigue: toca la siguiente letra o la última.'); return; }
+    wmsg('Esa no es. Toca otra vez la primera letra de una palabra.');
+    document.querySelectorAll('.wsg .sel').forEach(x => { x.classList.add('bad'); setTimeout(() => x.classList.remove('bad', 'sel'), 450); });
+    G.a = null; G.len = 0; try { beep(false); } catch (e) {}
+  }
+  function whint() {
+    if (!G || G.kind !== 'search') return;
+    const left = G.placed.filter(p => !p.ok); if (!left.length) return;
+    const p = left[Math.floor(Math.random() * left.length)], el = wcell(p.r, p.c);
+    el.classList.add('hint'); setTimeout(() => el.classList.remove('hint'), 1600);
+    wmsg(`Pista: «${p.w.es}» empieza en la letra que brilla.`);
   }
 
   /* ================= JUEGOS DENTRO DE LAS LECCIONES ================= */
@@ -728,7 +759,7 @@
   const OPENERS = { memory: gMemory, rain: gRain, case: gCase, escape: o => gQuiz('escape', o), rescue: () => gQuiz('rescue'),
     order: gOrder, listen: gListen, spell: gSpell, tf: gTF, pairs: gPairs, search: gSearch };
   window.IPV2 = {
-    close, gclose, mflip, rbin, cpick, qans, otap, lans, stap, tans, ptap, wtap,
+    close, gclose, mflip, rbin, cpick, qans, otap, lans, stap, tans, ptap, wtap, whint,
     game(k, o) { close(); inLesson = false; IPV2._gopts = o || null; (OPENERS[k] || gMemory)(o); },
     lplay() { const c = CUR; if (!c || c.t !== 'v2game') return next(); IPV2._gopts = { words: c.words }; inLesson = true; (OPENERS[c.g] || gMemory)({ words: c.words }); },
     bigGame(u) { const w = unitWords(u); IPV2.game('escape', { words: w, big: u }); },
@@ -746,7 +777,8 @@
       if (was < 10 && k.length >= 10) { addXP(10); try { confetti(); } catch (e) {} toast('¡Postal completa! +10 millas y un sello 📮'); }
       save(); const nx = W100[wv.g].w.findIndex((x, i) => !k.includes(i)); wv.i = nx >= 0 ? nx : (wv.i + 1) % 10; wordCard(); },
     groupWords(g) { return W100[g].w.map(w => ({ en: w[0], es: w[1], e: w[2] })); },
-    state: lzState
+    state: lzState,
+    _g: () => G
   };
   addEventListener('hashchange', () => { if (location.hash !== '#words') wv = null; });
 
