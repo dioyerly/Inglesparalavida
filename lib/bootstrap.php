@@ -2,6 +2,12 @@
 declare(strict_types=1);
 define('ROOT', dirname(__DIR__));
 $cfgFile = ROOT . '/config.php';
+/* Sitio de prueba (prueba-ingles.estrategia.site): usa la configuración del sitio real que ya está en el
+   servidor, así no hay claves en GitHub, y solo deja entrar a las cuentas de prueba. */
+define('IS_TEST_SITE', str_starts_with(strtolower((string)($_SERVER['HTTP_HOST'] ?? '')), 'prueba-ingles.'));
+const TEST_EMAILS = ['dioyer0321@gmail.com'];
+if (IS_TEST_SITE && !is_file($cfgFile)) $cfgFile = dirname(ROOT, 2) . '/inglesparalavida.estrategia.site/public_html/config.php';
+if (IS_TEST_SITE) header('X-Robots-Tag: noindex, nofollow');
 if (!is_file($cfgFile)) {
     http_response_code(503);
     echo '<!doctype html><meta charset="utf-8"><body style="font:16px system-ui;padding:40px"><h2>Falta config.php</h2><p>Copia <code>config.sample.php</code> como <code>config.php</code> en el servidor y completa tus datos.</p>';
@@ -36,7 +42,11 @@ function row(string $sql, array $p = []) { $r = q($sql, $p)->fetch(); return $r 
 function rows(string $sql, array $p = []): array { return q($sql, $p)->fetchAll(); }
 
 function e($v): string { return htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
-function base_url(): string { return rtrim((string)cfg('base_url', ''), '/'); }
+function base_url(): string {
+    if (IS_TEST_SITE) return 'https://' . strtolower((string)$_SERVER['HTTP_HOST']);
+    return rtrim((string)cfg('base_url', ''), '/');
+}
+function test_allowed(string $email): bool { return !IS_TEST_SITE || in_array(strtolower(trim($email)), TEST_EMAILS, true); }
 function redirect(string $to): never { header('Location: ' . $to); exit; }
 function csrf(): string { if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(24)); return $_SESSION['csrf']; }
 function csrf_field(): string { return '<input type="hidden" name="_csrf" value="' . e(csrf()) . '">'; }
@@ -83,6 +93,7 @@ function current_user(): ?array {
     if ($u !== false) return $u;
     $id = (int)($_SESSION['uid'] ?? 0);
     $u = $id ? row('SELECT * FROM users WHERE id=?', [$id]) : null;
+    if ($u && !test_allowed((string)$u['email'])) $u = null;
     if (!$u) unset($_SESSION['uid']);
     return $u;
 }
@@ -127,3 +138,10 @@ function page_head(string $title, string $extra = ''): void {
     $f = flash(); if ($f) echo '<div class="flash ' . e($f[1]) . '">' . e($f[0]) . '</div>';
 }
 function page_foot(): void { echo '</body></html>'; }
+
+/* En el sitio de prueba no se compra ni se paga: es solo para probar lo nuevo. */
+if (IS_TEST_SITE && in_array(basename((string)($_SERVER['SCRIPT_NAME'] ?? '')), ['buy.php', 'renew.php', 'setup.php', 'forgot.php', 'reset.php', 'mp_return.php', 'mp_webhook.php', 'paypal_return.php', 'cancel.php', 'thanks.php'], true)) {
+    http_response_code(403);
+    echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:16px system-ui;padding:40px;max-width:520px;margin:auto"><h2>Sitio de prueba</h2><p>Acá no se compra ni se paga. Para eso usá <a href="https://inglesparalavida.estrategia.site">inglesparalavida.estrategia.site</a>.</p><p><a href="/login.php">Ingresar a la prueba</a></p>';
+    exit;
+}

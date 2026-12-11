@@ -8,12 +8,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (too_many_attempts($key)) $err = 'Demasiados intentos. Espera 15 minutos.';
     else {
         $u = row('SELECT * FROM users WHERE email=?', [$email]);
+        if ($u && !test_allowed((string)$u['email'])) { $u = null; $err = 'Este es el sitio de prueba: solo pueden entrar las cuentas de prueba.'; }
         if ($u && password_verify((string)($_POST['password'] ?? ''), $u['pass_hash'])) {
             clear_attempts($key); session_regenerate_id(true); $_SESSION['uid'] = (int)$u['id'];
             q('UPDATE users SET last_login=? WHERE id=?', [time(), $u['id']]);
             redirect(base_url() . '/app/');
         }
-        note_attempt($key); usleep(400000); $err = 'Email o contraseña incorrectos.';
+        note_attempt($key); usleep(400000); if (!$err) $err = 'Email o contraseña incorrectos.';
     }
 }
 page_head('Ingresar');
