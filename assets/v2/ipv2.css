@@ -291,11 +291,11 @@ h1,h2,h3{letter-spacing:-.02em;font-weight:800}
 
 /* ---- imágenes nuevas: postales, reverso, visa, sello Escape ---- */
 .pc.img{padding:0;overflow:hidden}
-.pc .pim{display:block;aspect-ratio:4/3;background:center/cover no-repeat var(--fog)}
+.pc .pim{display:block;aspect-ratio:555/760;background:center/cover no-repeat var(--fog)}
 .pc .pbody{display:block;padding:10px 12px 12px}
 .pc.img .ps{background:#fff;top:8px;right:8px}
 .pc.img .em{display:none}
-.phead{border-radius:22px;overflow:hidden;margin:6px 0 10px;aspect-ratio:16/10;background:center 30%/cover no-repeat var(--fog);box-shadow:0 18px 30px -24px rgba(6,16,48,.7)}
+.phead{border-radius:22px;overflow:hidden;margin:6px auto 10px;width:min(100%,250px);aspect-ratio:555/760;background:center/cover no-repeat var(--fog);box-shadow:0 18px 30px -24px rgba(6,16,48,.7)}
 .mc .f.tag{background:center/cover no-repeat var(--navy);font-size:0;box-shadow:none}
 .mc .f.tag::after{display:none}
 .visa{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:3/2;background:center/cover no-repeat #f6efdd;margin:6px 0 0}
@@ -361,3 +361,10 @@ h1,h2,h3{letter-spacing:-.02em;font-weight:800}
 .wsg button.hint{animation:wshint .4s 4 alternate;background:var(--sun)}
 @keyframes wshint{to{transform:scale(1.18);box-shadow:0 0 0 3px var(--red)}}
 .wsl small{color:var(--mute);font-weight:600}
+
+/* ---- tarjeta de embarque: país de origen ---- */
+.bp .route.fromb{background:none;border:0;padding:0;width:100%;cursor:pointer;text-align:left;font-size:19px}
+.bp .route.fromb span{max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.cgrid button{min-height:44px;border-radius:14px;border:2px solid var(--fog);background:#fff;font:800 14px var(--fh);color:var(--navy);padding:0 8px}
+.cgrid button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
