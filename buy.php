@@ -1,5 +1,7 @@
 <?php
 require __DIR__ . '/lib/bootstrap.php';
+// Lanzamiento: hasta el 14/12/2026 no se puede comprar; se muestra «Próximamente» en la landing.
+if (time() < (new DateTimeImmutable('2026-12-14 00:00:00', new DateTimeZone('America/Argentina/Buenos_Aires')))->getTimestamp()) redirect(base_url() . '/#pronto');
 require __DIR__ . '/lib/pay.php'; require __DIR__ . '/lib/checkout.php';
 if (current_user()) redirect(base_url() . '/renew.php');
 $err = '';

@@ -488,10 +488,19 @@ f.addEventListener('submit',function(e){e.preventDefault();var em=document.getEl
  var b=f.querySelector('button');b.disabled=true;m.textContent=en()?'Saving…':'Guardando…';
  fetch('api/waitlist.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,website:document.getElementById('wl-web').value})})
  .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(x){
-  if(x.ok&&x.j.ok){f.reset();m.textContent=en()?'Done! We will email you on 14 December. 🎉':'¡Listo! Te escribimos el 14 de diciembre. 🎉'}
+  if(x.ok&&x.j.ok){f.reset();try{window.ipvHit&&ipvHit('email')}catch(e){}m.textContent=en()?'Done! We will email you on 14 December. 🎉':'¡Listo! Te escribimos el 14 de diciembre. 🎉'}
   else m.textContent=x.j.error==='rate'?(en()?'Too many tries, try again later.':'Demasiados intentos, prueba más tarde.'):(en()?'Please check your email.':'Revisa tu email.')})
  .catch(function(){m.textContent=en()?'Something went wrong. Try again.':'Algo falló. Prueba de nuevo.'})
  .then(function(){b.disabled=false})});})();
+</script>
+<script>
+/* estadísticas anónimas de visitas (sin cookies) */
+window.ipvHit=(function(){var vid;try{vid=localStorage.getItem('ipv_vid');if(!vid){vid=(Date.now().toString(36)+Math.random().toString(36).slice(2,10));localStorage.setItem('ipv_vid',vid)}}catch(e){vid='s'+Math.random().toString(36).slice(2,12)}
+ var utm='';try{utm=new URLSearchParams(location.search).get('utm_source')||''}catch(e){}
+ function hit(ev){var d=JSON.stringify({ev:ev,vid:vid,ref:document.referrer,utm:utm,path:location.pathname});try{if(navigator.sendBeacon&&navigator.sendBeacon('api/hit.php',new Blob([d],{type:'application/json'})))return}catch(e){}try{fetch('api/hit.php',{method:'POST',headers:{'Content-Type':'application/json'},body:d,keepalive:true})}catch(e){}}
+ hit('view');
+ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';if(h==='#pronto')hit('notify');else if(h==='#lazzy')hit('lazzy');else if(h==='#como')hit('how');else if(/login\.php/.test(h))hit('login')});
+ return hit})();
 </script>
 </body>
 </html>

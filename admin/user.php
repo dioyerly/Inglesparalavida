@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/_auth.php'; require_admin();
+require_once dirname(__DIR__) . '/lib/admin_stats.php';
 $id = (int)($_GET['id'] ?? 0); $u = row('SELECT * FROM users WHERE id=?', [$id]); if (!$u) redirect(base_url() . '/admin/users.php');
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check(); $a = (string)($_POST['action'] ?? ''); $cur = (int)$u['access_until'];
@@ -22,8 +23,15 @@ admin_head('Usuario', 'users'); ?>
 <h1><?= e($u['name']) ?></h1><p class="mut"><?= e($u['email']) ?> · alta <?= e(date('d/m/Y', (int)$u['created'])) ?> · último ingreso <?= $u['last_login'] ? e(date('d/m/Y H:i', (int)$u['last_login'])) : '—' ?></p>
 <div class="grid"><div class="kpi"><b><?= $st === 'active' ? 'Activo' : ($st === 'expired' ? 'Suspendido' : 'Sin pagar') ?></b><small>estado</small></div>
 <div class="kpi"><b><?= $u['access_until'] ? e(date('d/m/Y', (int)$u['access_until'])) : '—' ?></b><small>vence</small></div>
-<div class="kpi"><b><?= (int)$ps['units'] ?>/15</b><small>unidades</small></div><div class="kpi"><b><?= (int)$ps['xp'] ?></b><small>XP</small></div>
+<div class="kpi"><b><?= (int)$ps['units'] ?>/15</b><small>unidades</small></div><div class="kpi"><b><?= (int)$ps['xp'] ?></b><small>millas</small></div>
 <div class="kpi"><b><?= e(fmt_secs((int)$ps['secs'])) ?></b><small>práctica</small></div><div class="kpi"><b><?= $ps['final'] ? (int)$ps['final']['pct'] . '%' : '—' ?></b><small>examen final</small></div></div>
+<?php $A = user_activity($u); ?>
+<h2>Actividad</h2><div class="card"><div class="row" style="justify-content:space-between"><div><?= seg_pill($A['seg']) ?> <span class="mut">· última vez: <b><?= e(days_ago_str($A['last'])) ?></b> · racha: <b><?= $A['streak'] ?></b> días · estudió <b><?= $A['w30'] ?></b> de los últimos 30 días</span></div>
+<a class="btn sm" href="estrategias.php#<?= e($A['seg']) ?>">Ver email sugerido</a></div>
+<div style="margin-top:14px"><?= heat($A['days'], 60) ?></div><p class="mut" style="font-size:12.5px;margin:6px 0 0">Últimos 60 días: cada cuadrito es un día; más rojo = más millas ese día.</p>
+<div class="grid" style="margin-top:12px"><div class="kpi"><b>U<?= $A['unit_now'] ?></b><small>unidad en la que está</small></div><div class="kpi"><b><?= $A['lessons'] ?></b><small>lecciones hechas</small></div>
+<div class="kpi"><b><?= $A['eaten'] ?></b><small>palabras que le comió Lazzy</small></div><div class="kpi"><b><?= e($A['from'] ?: '—') ?></b><small>país</small></div>
+<div class="kpi"><b><?= $A['cv'] === 2 ? 'Nueva' : ($A['cv'] === 1 ? 'Anterior' : '—') ?></b><small>versión del curso</small></div></div></div>
 <h2>Acceso</h2><div class="card">
 <form method="post" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><?= csrf_field() ?><input type="hidden" name="action" value="months"><button class="btn sm">Sumar <?= e(setting('access_months', '4')) ?> meses</button></form>
 <form method="post" style="display:flex;gap:8px;margin-top:10px;align-items:end"><?= csrf_field() ?><input type="hidden" name="action" value="days"><div><label>Sumar/restar días</label><input type="number" name="days" value="30"></div><button class="btn sm sky">Aplicar</button></form>

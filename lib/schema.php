@@ -17,6 +17,8 @@ function ensure_schema(): void {
    status VARCHAR(10) NOT NULL DEFAULT 'pending', created INT NOT NULL, ip_hash VARCHAR(64) NOT NULL DEFAULT '')$eng",
  "CREATE TABLE IF NOT EXISTS resets (id $id, user_id INT NOT NULL, token_hash VARCHAR(64) NOT NULL, expires INT NOT NULL)$eng",
  "CREATE TABLE IF NOT EXISTS waitlist (id $id, email VARCHAR(190) NOT NULL UNIQUE, created INT NOT NULL, ip_hash VARCHAR(64) NOT NULL DEFAULT '')$eng",
+ "CREATE TABLE IF NOT EXISTS hits (id $id, day CHAR(10) NOT NULL, ts INT NOT NULL, ev VARCHAR(24) NOT NULL, path VARCHAR(120) NOT NULL DEFAULT '', src VARCHAR(24) NOT NULL DEFAULT '', ref VARCHAR(120) NOT NULL DEFAULT '', vid VARCHAR(40) NOT NULL DEFAULT '', mobile INT NOT NULL DEFAULT 0)$eng",
+ "CREATE TABLE IF NOT EXISTS mail_log (id $id, user_id INT NOT NULL DEFAULT 0, email VARCHAR(190) NOT NULL, segment VARCHAR(24) NOT NULL, ts INT NOT NULL, ok INT NOT NULL DEFAULT 1)$eng",
     ];
     foreach ($t as $sql) db()->exec($sql);
     $defaults = ['app_name' => 'Inglés para la vida', 'access_months' => '4', 'price_usd' => '29', 'price_ars' => '30000', 'mp_currency' => 'ARS',
