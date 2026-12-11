@@ -16,6 +16,7 @@ function ensure_schema(): void {
  "CREATE TABLE IF NOT EXISTS comments (id $id, name VARCHAR(60) NOT NULL, body VARCHAR(700) NOT NULL, rating INT NOT NULL DEFAULT 5,
    status VARCHAR(10) NOT NULL DEFAULT 'pending', created INT NOT NULL, ip_hash VARCHAR(64) NOT NULL DEFAULT '')$eng",
  "CREATE TABLE IF NOT EXISTS resets (id $id, user_id INT NOT NULL, token_hash VARCHAR(64) NOT NULL, expires INT NOT NULL)$eng",
+ "CREATE TABLE IF NOT EXISTS waitlist (id $id, email VARCHAR(190) NOT NULL UNIQUE, created INT NOT NULL, ip_hash VARCHAR(64) NOT NULL DEFAULT '')$eng",
     ];
     foreach ($t as $sql) db()->exec($sql);
     $defaults = ['app_name' => 'Inglés para la vida', 'access_months' => '4', 'price_usd' => '29', 'price_ars' => '30000', 'mp_currency' => 'ARS',

@@ -220,6 +220,16 @@ footer{padding:34px 6vw 90px;text-align:center;color:#9fb0d8;font-size:14px;back
  .hero-lz span{font-size:13px;top:-30px;left:auto;right:0}
  .lz-hero img.big{width:88%}
 }
+
+.wl{max-width:560px;margin:26px auto 0;text-align:left}
+.wl label{display:block;font-weight:700;font-size:17px;margin-bottom:10px;color:#fff}
+.wl-row{display:flex;gap:10px;position:relative}
+.wl-row input[type=email]{flex:1;min-width:0;padding:15px 16px;border-radius:14px;border:2px solid rgba(255,255,255,.3);background:#fff;color:var(--ink);font:inherit;font-size:17px}
+.wl-row input[type=email]:focus{outline:none;border-color:var(--gold)}
+.wl-row .btn{width:auto;white-space:nowrap}
+.wl-msg{min-height:24px;margin-top:10px;font-weight:700;color:var(--gold)}
+.wl small{display:block;color:#b9c6ea;font-size:13px}
+@media(max-width:520px){.wl-row{flex-direction:column}.wl-row .btn{width:100%}}
 </style>
 </head>
 <body>
@@ -248,7 +258,8 @@ footer{padding:34px 6vw 90px;text-align:center;color:#9fb0d8;font-size:14px;back
     </div>
 
     <div class="cta">
-      <a class="btn" href="#lazzy"><span class="es">Conoce a Lazzy</span><span class="en">Meet Lazzy</span></a>
+      <a class="btn" href="#pronto"><span class="es">Avísame cuando esté</span><span class="en">Notify me</span></a>
+      <a class="btn ghost" href="#lazzy"><span class="es">Conoce a Lazzy</span><span class="en">Meet Lazzy</span></a>
       <a class="btn ghost" href="#como"><span class="es">Mira cómo se aprende</span><span class="en">See how you learn</span></a>
     </div>
     <div class="chips"><span><span class="es">📱 App web: úsala en tu celular o compu</span><span class="en">📱 Web app: use it on your phone or computer</span></span><span><span class="es">➕ Agrégala a tu pantalla de inicio como una app</span><span class="en">➕ Add it to your home screen like an app</span></span></div>
@@ -377,6 +388,12 @@ footer{padding:34px 6vw 90px;text-align:center;color:#9fb0d8;font-size:14px;back
   <h2 style="font-size:clamp(28px,4vw,48px);margin:8px 0 18px;font-weight:900"><span class="es">Disponible el 14 de diciembre de 2026</span><span class="en">Available on 14 December 2026</span></h2>
   <div class="now"><span class="big" style="font-size:clamp(70px,13vw,150px)">14/12</span><small>2026</small></div>
   <div class="once"><span class="es">Muy pronto vas a poder inscribirte desde esta página. Mientras tanto, Lazzy duerme… por ahora 😈</span><span class="en">Very soon you will be able to sign up on this page. Meanwhile, Lazzy is sleeping… for now 😈</span></div>
+  <form class="wl" id="wl" autocomplete="on" novalidate>
+    <label for="wl-email"><span class="es">Déjanos tu email y te avisamos el día que esté disponible:</span><span class="en">Leave your email and we will let you know the day it is available:</span></label>
+    <div class="wl-row"><input id="wl-email" type="email" required maxlength="190" placeholder="tu@email.com" autocomplete="email"><input type="text" name="website" id="wl-web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button class="btn" type="submit"><span class="es">Avísame</span><span class="en">Notify me</span></button></div>
+    <div class="wl-msg" id="wl-msg" role="status"></div>
+    <small><span class="es">Solo lo usamos para avisarte del lanzamiento. Nada de spam.</span><span class="en">We only use it to tell you about the launch. No spam.</span></small>
+  </form>
 </section>
 
 <!-- COMENTARIOS -->
@@ -419,7 +436,7 @@ footer{padding:34px 6vw 90px;text-align:center;color:#9fb0d8;font-size:14px;back
 
 <div class="sticky-cta" id="sc">
   <div class="p"><span class="es">Próximamente · 14/12</span><span class="en">Coming soon · 14/12</span></div>
-  <a class="btn" href="#lazzy"><span class="es">Conoce a Lazzy</span><span class="en">Meet Lazzy</span></a>
+  <a class="btn" href="#pronto"><span class="es">Avísame</span><span class="en">Notify me</span></a>
 </div>
 
 <script>
@@ -463,6 +480,18 @@ footer{padding:34px 6vw 90px;text-align:center;color:#9fb0d8;font-size:14px;back
       else{m.style.color='#a02226';m.textContent=x[0]===429?T[l].rate:(x[0]===400?T[l].bad:T[l].err)}
     }).catch(function(){m.style.color='#a02226';m.textContent=T[l].err})}
 })();
+</script>
+<script>
+(function(){var f=document.getElementById('wl');if(!f)return;var m=document.getElementById('wl-msg'),en=function(){return document.documentElement.lang==='en'};
+f.addEventListener('submit',function(e){e.preventDefault();var em=document.getElementById('wl-email').value.trim();
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){m.textContent=en()?'Please check your email.':'Revisa tu email.';return}
+ var b=f.querySelector('button');b.disabled=true;m.textContent=en()?'Saving…':'Guardando…';
+ fetch('api/waitlist.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,website:document.getElementById('wl-web').value})})
+ .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(x){
+  if(x.ok&&x.j.ok){f.reset();m.textContent=en()?'Done! We will email you on 14 December. 🎉':'¡Listo! Te escribimos el 14 de diciembre. 🎉'}
+  else m.textContent=x.j.error==='rate'?(en()?'Too many tries, try again later.':'Demasiados intentos, prueba más tarde.'):(en()?'Please check your email.':'Revisa tu email.')})
+ .catch(function(){m.textContent=en()?'Something went wrong. Try again.':'Algo falló. Prueba de nuevo.'})
+ .then(function(){b.disabled=false})});})();
 </script>
 </body>
 </html>
