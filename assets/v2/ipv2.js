@@ -13,6 +13,21 @@
   /* ---------- estado nuevo ---------- */
   S.lz = Object.assign({ pace: 4, intro: false, eaten: [], ateOn: null, behind: false, beatOn: null }, S.lz || {});
   S.v2 = Object.assign({ mis: {}, games: {}, unitDates: {}, cards: {} }, S.v2 || {});
+  /* ---------- versión del curso (nuevo contenido) ---------- */
+  if (window.C2) {
+    if (S.v2.cv == null && !C2.hasProgress()) { S.v2.cv = 2; save(); }   // cuentas nuevas: directo a la versión nueva
+    if (S.v2.cv === 2) C2.apply(true);
+  }
+  function courseAsk(force) {
+    if (!window.C2 || document.getElementById('v2ov')) return;
+    if (!force && (S.v2.cv != null || !S.lz.intro)) return;
+    sheet(`<div class="hd"><h2>📚 Nueva versión del curso</h2><button class="v2x" onclick="IPV2.cvLater()">✕</button></div>
+      <p><b>Ahora el curso enseña más y mejor.</b> Cada ejercicio usa solo lo que ya viste en la lección o antes. Además:</p>
+      <ul class="cvl"><li>Más palabras y más variadas en cada tema.</li><li>Lecciones nuevas: profesiones, la casa, mascotas, a / the, and / but, because y más.</li><li>Más países y nacionalidades.</li></ul>
+      <p class="muted" style="font-size:14px"><b>No pierdes tu avance:</b> tus unidades aprobadas, millas, racha y sellos se mantienen. Las lecciones nuevas aparecen marcadas como NUEVO y no te bloquean el camino.</p>
+      <button class="b3" onclick="IPV2.cvSet(2)">Sí, quiero la nueva versión</button>
+      <button class="v2btn ghost" style="width:100%;margin-top:10px" onclick="IPV2.cvSet(1)">Ahora no, sigo con la actual</button>`);
+  }
   S.w100 = S.w100 || {};
   S.diary = S.diary || {};
 
@@ -131,6 +146,13 @@
       <div class="v2row" style="margin-top:10px"><input class="v2in" id="cfree" maxlength="24" placeholder="Otro país o ciudad" style="flex:1"><button class="v2btn sm" onclick="IPV2.setFrom(document.getElementById('cfree').value)">Listo</button></div>`);
   }
 
+  const origLS = window.lessonState;
+  window.lessonState = function (u, i) {   // en una unidad ya aprobada, las lecciones nuevas no bloquean nada
+    const st = origLS(u, i), l = COURSE[u] && COURSE[u][i];
+    if (st === 'lock' && l && !l.exam && typeof unitOpen === 'function' && unitOpen(u) && (S.exams[u] || 0) >= PASS) return 'open';
+    return st;
+  };
+
   /* ---------- hoja (modal) ---------- */
   function sheet(html) {
     close();
@@ -179,6 +201,7 @@
     const total = UNITS.length, done = unitsComplete(), g = Math.min(100, Math.round(todayXP() / S.goal * 100));
     let curU = (UNITS.find(u => COURSE[u.n] && unitOpen(u.n) && !unitDone(u.n)) || UNITS[UNITS.length - 1]).n;
     if (openUnit == null) openUnit = curU;
+    setTimeout(() => courseAsk(false), 700);
     const due = dueList().length;
     let h = `${firstName() ? `<div class="greet" style="margin-top:14px">¡Hola, ${esc(firstName())}! 👋</div>` : ''}
     <div class="bp"><div class="l"><div class="lab">Tu viaje · nivel A1 → A2 · ${done}/${total} estaciones</div>
@@ -205,7 +228,7 @@
           const msg = !open ? `Aprobá el examen de la estación ${u.n - 1} primero` : l.exam ? 'Completá todas las paradas para rendir el control de pasaporte' : 'Completá la parada anterior para desbloquear';
           const pre = l.exam && open && unitWords(u.n).length >= 6 ? `<button class="stop gstation ${(S.v2.big || {})[u.n] ? 'done' : 'open'}" onclick="IPV2.bigGame(${u.n})"><span class="e">🏃</span><span><b>Gran juego de la estación</b><small>Escapa de Lazzy con todas las palabras de la unidad · calentamiento</small></span><span class="go">Jugar ›</span></button>` : '';
           return pre + `<button class="stop ${s}" onclick="${lock ? `toast('${msg}')` : `play(${u.n},${i})`}"><span class="e">${lock ? '🔒' : s === 'done' ? (l.exam ? '🛂' : '⭐') : l.exam ? '🛂' : l.icon}</span>
-            <span><b>${l.exam ? 'Control de pasaporte · examen' : esc(l.t)}</b><small>${S.lessons[l.id] && !l.exam ? `Hecha · ${S.lessons[l.id]}%` : l.exam && S.exams[u.n] ? `Mejor nota ${S.exams[u.n]}%` : lock ? 'Bloqueada' : l.exam ? `Se aprueba con ${PASS}%` : 'Parada'}</small></span>
+            <span><b>${l.exam ? 'Control de pasaporte · examen' : esc(l.t)}${l.nuevo && !S.lessons[l.id] ? ' <em class="nw">NUEVO</em>' : ''}</b><small>${S.lessons[l.id] && !l.exam ? `Hecha · ${S.lessons[l.id]}%` : l.exam && S.exams[u.n] ? `Mejor nota ${S.exams[u.n]}%` : lock ? 'Bloqueada' : l.exam ? `Se aprueba con ${PASS}%` : 'Parada'}</small></span>
             ${s === 'cur' ? `<span class="go">Check-in ›</span>` : ''}</button>`;
         }).join('')}</div>`;
       } else if (!ready && openUnit === u.n) h += `<div class="stops"><div class="stop lock"><span class="e">🔒</span><span><b>En preparación</b></span></div></div>`;
@@ -315,7 +338,8 @@
     const secs = [...scr.querySelectorAll('.sec-t')]; const anchor = secs[1] || secs[0]; if (!anchor) return;
     anchor.insertAdjacentHTML('beforebegin', `<div class="sec-t">😈 Lazzy y tu ritmo</div><div class="card"><p class="muted" style="margin:0 0 6px;font-size:14px">Lazzy se despierta si estudiás menos de lo que elegiste.</p>
       <div class="pace">${PACES.map(p => `<button class="${S.lz.pace === p[0] ? 'on' : ''}" onclick="IPV2.pace(${p[0]})"><b>${p[0]}</b>${p[1]}</button>`).join('')}</div>
-      <button class="v2btn ghost sm" onclick="IPV2.intro()">Ver la presentación de Lazzy</button></div>`);
+      <button class="v2btn ghost sm" onclick="IPV2.intro()">Ver la presentación de Lazzy</button></div>
+      ${window.C2 ? `<div class="sec-t">📚 Versión del curso</div><div class="card"><p class="muted" style="margin:0 0 8px;font-size:14px">${S.v2.cv === 2 ? 'Tienes la <b>nueva versión</b>: más palabras, más lecciones y ejercicios que solo usan lo ya enseñado.' : 'Estás en la versión actual del curso.'}</p><button class="v2btn ${S.v2.cv === 2 ? 'ghost' : ''} sm" onclick="IPV2.cvSet(${S.v2.cv === 2 ? 1 : 2})">${S.v2.cv === 2 ? 'Volver a la versión anterior' : 'Pasar a la nueva versión'}</button></div>` : ''}`);
   };
 
   /* ---------- REPRODUCTOR: sellos y recreo ---------- */
@@ -778,6 +802,9 @@
     pace(n, fromIntro) { S.lz.pace = n; save(); if (fromIntro) lzIntro(true); else profile(); },
     intro() { lzIntro(true); },
     from: fromSheet,
+    cvSet(v) { S.v2.cv = v; save(); if (window.C2) C2.apply(v === 2); close(); toast(v === 2 ? '¡Listo! Tienes la nueva versión del curso.' : 'Sigues con la versión actual.'); route(); },
+    cvLater() { close(); },
+    cvAsk() { courseAsk(true); },
     setFrom(c) { c = String(c || '').trim().slice(0, 24); if (!c) return; S.v2.from = c; save(); close(); route(); },
     introDone() { S.lz.intro = true; save(); close(); route(); if (!S.v2.from) setTimeout(fromSheet, 350); },
     missionDone() { const wk = weekKey(); if (S.v2.mis[wk]) return; S.v2.mis[wk] = dkey(); addXP(20); save(); try { confetti(); } catch (e) {} toast('¡Misión cumplida! +20 millas y un sello'); route(); },
