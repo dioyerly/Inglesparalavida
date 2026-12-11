@@ -35,6 +35,8 @@
     { t: 'Saludos y cortesía', e: '👋', w: [['Hello', 'Hola', '👋', 'Hello! How are you?'], ['Goodbye', 'Adiós', '🙋', 'Goodbye, see you!'], ['Please', 'Por favor', '🙏', 'Water, please.'], ['Thank you', 'Gracias', '💛', 'Thank you very much!'], ['Sorry', 'Perdón', '😔', "Sorry, I'm late."], ['Excuse me', 'Disculpe', '🙋‍♀️', 'Excuse me, where is the bank?'], ['See you later', 'Nos vemos luego', '👀', 'See you later!'], ['Take care', 'Cuidate', '🤗', 'Bye, take care!'], ['Nice to meet you', 'Encantado/a', '🤝', 'Nice to meet you, Ana.'], ['How are you?', '¿Cómo estás?', '😊', 'Hi! How are you?']] },
     { t: 'Verbos de todos los días', e: '🏃', w: [['Eat', 'Comer', '🍽️', 'I eat at one.'], ['Drink', 'Beber', '🥤', 'I drink water.'], ['Sleep', 'Dormir', '😴', 'I sleep eight hours.'], ['Work', 'Trabajar', '💼', 'I work in an office.'], ['Go', 'Ir', '🚶', 'I go to school.'], ['Buy', 'Comprar', '🛍️', 'I buy bread.'], ['Read', 'Leer', '📖', 'I read every night.'], ['Write', 'Escribir', '✍️', 'Write your name.'], ['Open', 'Abrir', '📂', 'Open the door, please.'], ['Close', 'Cerrar', '🚪', 'Close the window.']] }
   ];
+  const PIMG = ['0-casa', '1-desayuno', '2-almuerzo', '3-familia', '4-ciudad', '5-viaje', '6-dias', '7-colores', null, '9-verbos'];
+  const POST = gi => PIMG[gi] ? BASE + '/postales/' + PIMG[gi] + '.webp' : null;
   const W100flat = () => W100.flatMap((g, gi) => g.w.map((w, wi) => ({ en: w[0], es: w[1], e: w[2], ex: w[3], g: gi, i: wi })));
 
   /* palabras que el alumno ya vio en el curso (para los juegos y para Lazzy) */
@@ -259,10 +261,12 @@
     const cards = W100.filter((g, gi) => (S.w100[gi] || []).length >= 10).length;
     if (cards) out.push(stampHTML('Postales', cards + '/10', '#1F9E7A', -5, false, false));
     const mis = Object.keys(S.v2.mis).length; if (mis) out.push(stampHTML('Misiones', '×' + mis, '#D2102E', 6, true, false));
-    const esc2 = S.v2.games.escape || 0; if (esc2) out.push(stampHTML('Escape', '×' + esc2, '#0A1A3F', -9, false, false));
+    const esc2 = S.v2.games.escape || 0; if (esc2) out.push(`<div class="stm imgst" style="background-image:url(${BASE}/v2/sello-escape.webp);transform:rotate(-9deg)"><small>ESCAPE ×${esc2}</small></div>`);
     const visa = typeof allDone === 'function' ? allDone() : unitsComplete() >= UNITS.length;
     out.push(stampHTML('Visa A1', visa ? 'Aprobada' : 'Examen final', '#D2102E', visa ? 4 : 0, true, !visa));
-    return `<div class="pass"><h3>🛂 Sellos de tu viaje</h3><div class="stamps">${out.join('')}</div></div>`;
+    const nm = esc((S.profile && S.profile.name) || (SRV && SRV.name) || 'Viajero/a');
+    const visaHTML = `<div class="pass"><h3>🪪 Tu visa A1</h3><div class="visa ${visa ? '' : 'off'}" style="background-image:url(${BASE}/v2/visa.webp)"><div class="vt"><small>VISA · ENGLISH A1</small><b>${nm}</b><span>${visa ? 'Aprobada · ' + new Date().toLocaleDateString('es', { day: '2-digit', month: 'short', year: 'numeric' }) : unitsComplete() + ' de ' + UNITS.length + ' estaciones · falta el examen final'}</span></div>${visa ? '<div class="ok">APPROVED</div>' : ''}</div></div>`;
+    return `<div class="phead" style="background-image:url(${LZ('conoce')});aspect-ratio:3/2;background-position:center"></div><div class="pass"><h3>🛂 Sellos de tu viaje</h3><div class="stamps">${out.join('')}</div></div>` + visaHTML;
   }
   function diaryHTML() {
     const done = UNITS.filter(u => unitDone(u.n));
@@ -322,13 +326,13 @@
     const known = W100.reduce((a, g, gi) => a + (S.w100[gi] || []).length, 0);
     let h = `<h1 class="v2h">100 palabras para la vida 📮</h1><p class="v2sub">Opcional y aparte del curso: no hace falta para avanzar. Son palabras A1 de todos los días, en 10 postales.</p>
       <div class="bp" style="margin-top:6px"><div class="l"><div class="lab">Tu colección</div><div class="route" style="font-size:18px">${known} / 100 palabras</div><div class="bar"><i style="width:${known}%"></i></div></div><div class="r"><div><small>POSTALES</small><b>${W100.filter((g, gi) => (S.w100[gi] || []).length >= 10).length}/10</b></div></div></div>
-      <div class="pcs">${W100.map((g, gi) => { const n = (S.w100[gi] || []).length; return `<button class="pc ${n >= 10 ? 'full' : ''}" onclick="IPV2.card(${gi})"><span class="ps">${n >= 10 ? '✅' : '✉️'}</span><div class="em">${g.e}</div><b>${g.t}</b><small>${n} / 10 palabras</small><div class="meter"><i style="width:${n * 10}%"></i></div></button>`; }).join('')}</div>`;
+      <div class="pcs">${W100.map((g, gi) => { const n = (S.w100[gi] || []).length; return `<button class="pc ${n >= 10 ? 'full' : ''} ${POST(gi) ? 'img' : ''}" onclick="IPV2.card(${gi})"><span class="ps">${n >= 10 ? '✅' : '✉️'}</span>${POST(gi) ? `<span class="pim" style="background-image:url(${POST(gi)})"></span>` : ''}<span class="pbody"><div class="em">${g.e}</div><b>${g.t}</b><small>${n} / 10 palabras</small><div class="meter"><i style="width:${n * 10}%"></i></div></span></button>`; }).join('')}</div>`;
     shell('words', h);
   }
   function wordCard() {
     const g = W100[wv.g], w = g.w[wv.i], known = S.w100[wv.g] || [];
     const h = `<button class="b3 ghost" style="width:auto;min-height:40px;padding:0 14px;margin-top:16px;font-size:12.5px" onclick="IPV2.back()">← Postales</button>
-      <h1 class="v2h">${g.e} ${g.t}</h1><p class="v2sub">Palabra ${wv.i + 1} de 10 · ${known.length} aprendidas</p>
+      <h1 class="v2h">${g.e} ${g.t}</h1><p class="v2sub">Palabra ${wv.i + 1} de 10 · ${known.length} aprendidas</p>${POST(wv.g) ? `<div class="phead" style="background-image:url(${POST(wv.g)})"></div>` : ''}
       <div class="flash2" id="fl2" onclick="this.classList.toggle('flip')"><div class="in"><div class="f"><div><div class="em2">${w[2]}</div><div class="big">${esc(w[0])}</div><div class="hint">TOCÁ PARA VER</div></div></div>
         <div class="b"><div><div class="big">${esc(w[1])}</div><div style="font-weight:600;margin-top:6px">${esc(w[3])}</div></div></div></div></div>
       <div class="v2row" style="justify-content:center"><button class="v2btn ghost" onclick="IPV2.wnav(-1)">‹</button><button class="v2btn" onclick="say(${esc(JSON.stringify(w[0]))})">🔊 Escuchar</button><button class="v2btn ghost" onclick="say(${esc(JSON.stringify(w[3]))})">🔊 Frase</button><button class="v2btn ghost" onclick="IPV2.wnav(1)">›</button></div>
@@ -365,7 +369,7 @@
     G = { kind: 'memory', open: [], done: 0, n: pool.length, lock: false, err: 0 };
     const deck = shuffle(pool.flatMap((w, i) => [{ k: i, h: `<span class="e">${w.e}</span>${esc(w.es)}` }, { k: i, h: esc(w.en), say: w.en }]));
     G.deck = deck;
-    gShell('🧳 Valijas perdidas', `<p class="muted" style="margin-top:0">Da vuelta dos etiquetas: la palabra en inglés con su significado.</p><div class="mem">${deck.map((c, i) => `<button class="mc" data-i="${i}" onclick="IPV2.mflip(this)" aria-label="Carta"><span class="in"><span class="f">✈</span><span class="b">${c.h}</span></span></button>`).join('')}</div>`, '');
+    gShell('🧳 Valijas perdidas', `<p class="muted" style="margin-top:0">Da vuelta dos etiquetas: la palabra en inglés con su significado.</p><div class="mem">${deck.map((c, i) => `<button class="mc" data-i="${i}" onclick="IPV2.mflip(this)" aria-label="Carta"><span class="in"><span class="f tag" style="background-image:url(${BASE}/v2/reverso.webp)">✈</span><span class="b">${c.h}</span></span></button>`).join('')}</div>`, '');
     document.getElementById('gpts').textContent = `0 / ${G.n}`;
   }
   function mflip(b) {
@@ -460,7 +464,7 @@
     const rescue = G.kind === 'rescue', w = G.q[G.k];
     if (!w) {
       if (rescue) { count('rescue'); return gEnd(true, '¡Rescataste tus palabras!', `Volvieron ${G.ok} palabra${G.ok === 1 ? '' : 's'} a tu cabeza.`, G.ok * 2, 'mareado'); }
-      count('escape'); return gEnd(true, '¡Escapaste de Lazzy!', 'Llegaste a la estación antes que él. Sumaste un sello "Escape".', 20, 'mareado');
+      count('escape'); gEnd(true, '¡Escapaste de Lazzy!', 'Llegaste a la estación antes que él. Sumaste un sello "Escape" a tu pasaporte.', 20, 'mareado'); const im = document.querySelector('.gend img'); if (im) { im.src = BASE + '/v2/sello-escape.webp'; im.style.width = '150px'; } return;
     }
     const opts = shuffle([w].concat(shuffle(G.pool.filter(x => x.en !== w.en && x.es !== w.es)).slice(0, 3)));
     const ask = rescue ? `¿Cómo se dice <b>«${esc(w.es)}»</b> en inglés?` : `¿Qué significa <b>«${esc(w.en)}»</b>?`;
@@ -483,7 +487,7 @@
       if (!G || (G.kind !== 'escape' && G.kind !== 'rescue')) return;
       G.busy = false;
       if (!rescue) { const lzEl = document.querySelector('.trk .lz'), me = document.querySelector('.trk .me'); if (lzEl) lzEl.style.left = G.lz + '%'; if (me) me.style.left = G.me + '%';
-        if (G.lz >= G.me) return gEnd(false, 'Lazzy te alcanzó 😈', `Acertaste ${G.ok}. ¡Revancha!`, G.ok, 'come'); }
+        if (G.lz >= G.me) return gEnd(false, 'Lazzy te alcanzó 😈', `Casi se queda con tu pasaporte. Acertaste ${G.ok}. ¡Revancha!`, G.ok, 'conoce'); }
       G.k++; qRender();
     }, ok ? 650 : 1100);
   }
