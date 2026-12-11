@@ -39,23 +39,36 @@
   const POST = gi => PIMG[gi] ? BASE + '/postales/' + PIMG[gi] + '.webp' : null;
   const W100flat = () => W100.flatMap((g, gi) => g.w.map((w, wi) => ({ en: w[0], es: w[1], e: w[2], ex: w[3], g: gi, i: wi })));
 
+  /* convierte un ejemplo de lección en palabra jugable; descarta notas y explicaciones */
+  function cleanW(x) {
+    const en = String(x[0] || '').replace(/…/g, '').replace(/\s+/g, ' ').trim(), es = String(x[1] || '').replace(/\s+/g, ' ').trim();
+    if (!en || !es || en.length > 40 || es.length > 40) return null;
+    if (/[=()\/\[\]<>→]/.test(en) || /[=\[\]<>→]/.test(es) || /^\(/.test(es) || /\.\.\.|___/.test(en)) return null;
+    if (!/[a-zA-Z]/.test(en) || en.toLowerCase() === es.toLowerCase()) return null;
+    if (/[·@«»]|\d-\d/.test(en + es) || /\/[a-zɪəʃθð]+\//i.test(es) || /^suenan?\b|^empiezan?\b/i.test(es)) return null;
+    return { en, es, e: x[2] || '💬' };
+  }
+  const exOf = l => { const out = []; (l && l.cards || []).forEach(c => (c.t === 'teach' && c.ex || []).forEach(x => { const w = cleanW(x); if (w && !out.some(o => o.en.toLowerCase() === w.en.toLowerCase())) out.push(w); })); return out; };
   /* palabras que el alumno ya vio en el curso (para los juegos y para Lazzy) */
   function learnedWords() {
     const out = [], seen = new Set();
     Object.values(COURSE).flat().forEach(l => {
       if (!S.lessons[l.id]) return;
-      l.cards.forEach(c => (c.t === 'teach' && c.ex || []).forEach(x => {
-        const en = String(x[0] || '').replace(/…/g, '').trim(), es = String(x[1] || '').trim();
-        if (!en || !es || en.length > 22 || /[?!.,]$/.test(en) && en.split(' ').length > 3) return;
-        const k = en.toLowerCase(); if (seen.has(k)) return; seen.add(k);
-        out.push({ en, es, e: x[2] || '💬' });
-      }));
+      exOf(l).forEach(w => { if (w.en.length > 22) return; const k = w.en.toLowerCase(); if (seen.has(k)) return; seen.add(k); out.push(w); });
     });
     W100flat().forEach(w => { if ((S.w100[w.g] || []).includes(w.i) && !seen.has(w.en.toLowerCase())) { seen.add(w.en.toLowerCase()); out.push(w); } });
     return out;
   }
   const gamePool = n => { const L = learnedWords(); return L.length >= n ? L : L.concat(W100flat().filter(w => !L.some(x => x.en === w.en))); };
-  const lessonWords = l => { const out = []; (l && l.cards || []).forEach(c => (c.t === 'teach' && c.ex || []).forEach(x => { const en = String(x[0] || '').replace(/…/g, '').trim(); if (en && en.length <= 22) out.push({ en, es: x[1], e: x[2] || '💬' }); })); return out; };
+  const lessonWords = l => exOf(l);
+  /* palabras para jugar dentro de una lección: las de la lección, completadas con las de la unidad */
+  function wordsFor(u, i) {
+    const L = COURSE[u] || [], own = exOf(L[i]), seen = new Set(own.map(w => w.en.toLowerCase())), extra = [];
+    L.slice(0, i).reverse().concat(L.slice(i + 1)).forEach(l => exOf(l).forEach(w => { const k = w.en.toLowerCase(); if (!seen.has(k)) { seen.add(k); extra.push(w); } }));
+    for (let v = u - 1; v >= 1 && own.length + extra.length < 12; v--) (COURSE[v] || []).forEach(l => exOf(l).forEach(w => { const k = w.en.toLowerCase(); if (!seen.has(k)) { seen.add(k); extra.push(w); } }));
+    return { own, all: own.concat(extra) };
+  }
+  const unitWords = u => { const seen = new Set(), out = []; (COURSE[u] || []).forEach(l => exOf(l).forEach(w => { const k = w.en.toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push(w); } })); return out; };
 
   /* ---------- Lazzy ---------- */
   const PACES = [[3, 'Tranqui', '3 días por semana'], [4, 'Regular', '4 días'], [5, 'Firme', '5 días'], [7, 'Todos los días', '7 días']];
@@ -180,7 +193,8 @@
         h += `<div class="stops">${L.map((l, i) => {
           const s = lessonState(u.n, i), lock = s === 'lock';
           const msg = !open ? `Aprobá el examen de la estación ${u.n - 1} primero` : l.exam ? 'Completá todas las paradas para rendir el control de pasaporte' : 'Completá la parada anterior para desbloquear';
-          return `<button class="stop ${s}" onclick="${lock ? `toast('${msg}')` : `play(${u.n},${i})`}"><span class="e">${lock ? '🔒' : s === 'done' ? (l.exam ? '🛂' : '⭐') : l.exam ? '🛂' : l.icon}</span>
+          const pre = l.exam && open && unitWords(u.n).length >= 6 ? `<button class="stop gstation ${(S.v2.big || {})[u.n] ? 'done' : 'open'}" onclick="IPV2.bigGame(${u.n})"><span class="e">🏃</span><span><b>Gran juego de la estación</b><small>Escapa de Lazzy con todas las palabras de la unidad · calentamiento</small></span><span class="go">Jugar ›</span></button>` : '';
+          return pre + `<button class="stop ${s}" onclick="${lock ? `toast('${msg}')` : `play(${u.n},${i})`}"><span class="e">${lock ? '🔒' : s === 'done' ? (l.exam ? '🛂' : '⭐') : l.exam ? '🛂' : l.icon}</span>
             <span><b>${l.exam ? 'Control de pasaporte · examen' : esc(l.t)}</b><small>${S.lessons[l.id] && !l.exam ? `Hecha · ${S.lessons[l.id]}%` : l.exam && S.exams[u.n] ? `Mejor nota ${S.exams[u.n]}%` : lock ? 'Bloqueada' : l.exam ? `Se aprueba con ${PASS}%` : 'Parada'}</small></span>
             ${s === 'cur' ? `<span class="go">Check-in ›</span>` : ''}</button>`;
         }).join('')}</div>`;
@@ -232,6 +246,12 @@
         <button class="gm red" onclick="IPV2.game('rain')"><span class="e">🧱</span><b>Lluvia de palabras</b><small>Mandá cada palabra a su grupo antes de que se apilen.</small></button>
         <button class="gm gold" onclick="IPV2.game('case')"><span class="e">🧳</span><b>Armá la valija</b><small>Guardá lo que sirve para el viaje, contra reloj.</small></button>
         <button class="gm park" onclick="IPV2.game('escape')"><span class="e">🏃</span><b>Escapá de Lazzy</b><small>10 preguntas rápidas. Que no te alcance.</small></button>
+        <button class="gm" onclick="IPV2.game('order')"><span class="e">🧩</span><b>Ordena la frase</b><small>Arma frases en inglés con fichas.</small></button>
+        <button class="gm red" onclick="IPV2.game('listen')"><span class="e">🎧</span><b>Escucha y atrapa</b><small>Escucha y toca lo que significa.</small></button>
+        <button class="gm gold" onclick="IPV2.game('spell')"><span class="e">🔤</span><b>Completa la palabra</b><small>Faltan letras: tócalas en orden.</small></button>
+        <button class="gm park" onclick="IPV2.game('tf')"><span class="e">⚡</span><b>¿Verdadero o falso?</b><small>30 segundos contra reloj.</small></button>
+        <button class="gm" onclick="IPV2.game('pairs')"><span class="e">🔗</span><b>Une las parejas</b><small>Inglés con su significado.</small></button>
+        <button class="gm red" onclick="IPV2.game('search')"><span class="e">🔎</span><b>Sopa de letras</b><small>Busca las palabras escondidas.</small></button>
       </div>`;
     after.insertAdjacentHTML('afterend', html);
   };
@@ -352,14 +372,20 @@
     el.innerHTML = `<div class="gpl"><div class="ghd"><button class="x2" onclick="IPV2.gclose()" aria-label="Salir">✕</button><b>${title}</b><span class="pts" id="gpts"></span></div><div class="gbody" id="gbody">${body}</div><div class="gfoot" id="gfoot">${foot || ''}</div></div>`;
     document.body.style.overflow = 'hidden';
   }
-  function gclose() { if (G && G.raf) cancelAnimationFrame(G.raf); if (G && G.tm) clearInterval(G.tm); G = null; const el = document.getElementById('gwrap'); if (el) el.remove(); document.body.style.overflow = ''; route(); }
+  let inLesson = false;
+  function gclose() {
+    if (G && G.raf) cancelAnimationFrame(G.raf); if (G && G.tm) clearInterval(G.tm); G = null;
+    const el = document.getElementById('gwrap'); if (el) el.remove();
+    if (inLesson && typeof P !== 'undefined' && P) { inLesson = false; next(); return; }
+    inLesson = false; document.body.style.overflow = ''; route();
+  }
   function gEnd(win, title, msg, miles, img) {
     if (G && G.raf) cancelAnimationFrame(G.raf); if (G && G.tm) clearInterval(G.tm);
     if (miles > 0) { addXP(miles); }
     if (win && typeof confetti === 'function') confetti();
     try { beep(!!win); } catch (e) {}
     document.getElementById('gbody').innerHTML = `<div class="gend"><img src="${LZ(img || (win ? 'mareado' : 'come'))}" alt=""><h2>${title}</h2><p class="muted">${msg}</p>${miles > 0 ? `<p style="font:900 22px var(--fh);color:var(--navy)">+${miles} millas ✈️</p>` : ''}</div>`;
-    document.getElementById('gfoot').innerHTML = `<button class="b3" onclick="IPV2.gclose()">Continuar</button>${G && G.kind ? `<button class="v2btn ghost" style="width:100%;margin-top:10px" onclick="IPV2.game('${G.kind}',IPV2._gopts)">Jugar otra vez</button>` : ''}`;
+    document.getElementById('gfoot').innerHTML = `<button class="b3" onclick="IPV2.gclose()">Continuar</button>${G && G.kind ? `<button class="v2btn ghost" style="width:100%;margin-top:10px" onclick="IPV2.replay('${G.kind}')">Jugar otra vez</button>` : ''}`;
   }
   function count(k) { S.v2.games[k] = (S.v2.games[k] || 0) + 1; save(); }
 
@@ -451,11 +477,11 @@
   }
 
   // 4 · Escapá de Lazzy  y  5 · Rescate (preguntas rápidas)
-  function gQuiz(kind) {
-    const rescue = kind === 'rescue';
-    const src = rescue ? S.lz.eaten.slice() : shuffle(gamePool(10).slice()).slice(0, 10);
+  function gQuiz(kind, o) {
+    const rescue = kind === 'rescue', own = o && o.words && o.words.length >= 4 ? o.words : null;
+    const src = rescue ? S.lz.eaten.slice() : shuffle((own || gamePool(10)).slice()).slice(0, 10);
     if (!src.length) { toast(rescue ? 'La panza de Lazzy está vacía 🎉' : 'Completá una lección para jugar'); return; }
-    const pool = gamePool(12);
+    const pool = own && own.length >= 6 ? own : gamePool(12);
     G = { kind, q: shuffle(src), k: 0, me: 30, lz: 0, ok: 0, pool };
     gShell(rescue ? '🍽️ Rescate de palabras' : '🏃 Escapá de Lazzy', `<div id="qbox"></div>`, '');
     qRender();
@@ -464,7 +490,7 @@
     const rescue = G.kind === 'rescue', w = G.q[G.k];
     if (!w) {
       if (rescue) { count('rescue'); return gEnd(true, '¡Rescataste tus palabras!', `Volvieron ${G.ok} palabra${G.ok === 1 ? '' : 's'} a tu cabeza.`, G.ok * 2, 'mareado'); }
-      count('escape'); gEnd(true, '¡Escapaste de Lazzy!', 'Llegaste a la estación antes que él. Sumaste un sello "Escape" a tu pasaporte.', 20, 'mareado'); const im = document.querySelector('.gend img'); if (im) { im.src = BASE + '/v2/sello-escape.webp'; im.style.width = '150px'; } return;
+      count('escape'); if (IPV2._gopts && IPV2._gopts.big) { S.v2.big = S.v2.big || {}; S.v2.big[IPV2._gopts.big] = 1; save(); } gEnd(true, '¡Escapaste de Lazzy!', 'Llegaste a la estación antes que él. Sumaste un sello "Escape" a tu pasaporte.', 20, 'mareado'); const im = document.querySelector('.gend img'); if (im) { im.src = BASE + '/v2/sello-escape.webp'; im.style.width = '150px'; } return;
     }
     const opts = shuffle([w].concat(shuffle(G.pool.filter(x => x.en !== w.en && x.es !== w.es)).slice(0, 3)));
     const ask = rescue ? `¿Cómo se dice <b>«${esc(w.es)}»</b> en inglés?` : `¿Qué significa <b>«${esc(w.en)}»</b>?`;
@@ -492,11 +518,221 @@
     }, ok ? 650 : 1100);
   }
 
+
+  /* ================= JUEGOS NUEVOS DE APRENDIZAJE ================= */
+  const pick = (a, n) => shuffle(a.slice()).slice(0, n);
+  const singleWords = ws => ws.filter(w => /^[A-Za-z]{3,10}$/.test(w.en));
+  const sentences = ws => ws.filter(w => { const n = w.en.split(' ').length; return n >= 3 && n <= 7; });
+  const setPts = t => { const el = document.getElementById('gpts'); if (el) el.textContent = t; };
+  const optsFor = (w, pool, n) => shuffle([w].concat(pick(pool.filter(x => x.en !== w.en && x.es !== w.es), n - 1)));
+
+  // 6 · Ordena la frase
+  function gOrder(o) {
+    const src = sentences(o && o.words || gamePool(10));
+    const pool = src.length >= 2 ? src : sentences(gamePool(20).concat(W100flat().map(w => ({ en: w.ex.replace(/[.!?]$/, ''), es: w.es + ' (' + w.en + ')', e: w.e }))));
+    G = { kind: 'order', q: pick(pool, 3), k: 0, ok: 0, err: 0 };
+    gShell('🧩 Ordena la frase', `<p class="muted" style="margin-top:0">Toca las fichas en orden para armar la frase en inglés.</p><div id="obox"></div>`, '');
+    oRender();
+  }
+  function oRender() {
+    const w = G.q[G.k];
+    if (!w) { count('order'); return gEnd(true, '¡Frases armadas!', G.err ? `Con ${G.err} intento${G.err === 1 ? '' : 's'} de más.` : 'Sin errores. ¡Perfecto!', 6 + G.ok * 3, 'mareado'); }
+    G.parts = w.en.replace(/[.!?]$/, '').split(' '); G.got = [];
+    setPts(`${G.k + 1} / ${G.q.length}`);
+    document.getElementById('obox').innerHTML = `<div class="v2card" style="margin:0 0 12px"><small class="muted">EN ESPAÑOL</small><br><b style="font:800 18px var(--fh);color:var(--navy)">${w.e} ${esc(w.es)}</b></div>
+      <div class="oline" id="oline"></div><div class="items2" id="otiles">${shuffle(G.parts.map((t, i) => ({ t, i }))).map(x => `<button data-t="${esc(x.t)}" onclick="IPV2.otap(this)">${esc(x.t)}</button>`).join('')}</div>`;
+  }
+  function otap(b) {
+    if (!G || G.kind !== 'order' || b.classList.contains('in')) return;
+    const need = G.parts[G.got.length];
+    if (b.dataset.t.toLowerCase() === need.toLowerCase()) {
+      b.classList.add('in'); G.got.push(need); document.getElementById('oline').insertAdjacentHTML('beforeend', `<span>${esc(need)}</span>`); try { beep(true); } catch (e) {}
+      if (G.got.length === G.parts.length) { G.ok++; say(G.q[G.k].en); document.getElementById('oline').classList.add('done'); setTimeout(() => { if (G && G.kind === 'order') { G.k++; oRender(); } }, 1100); }
+    } else { G.err++; b.classList.add('bad'); setTimeout(() => b.classList.remove('bad'), 450); try { beep(false); } catch (e) {} }
+  }
+
+  // 7 · Escucha y atrapa
+  function gListen(o) {
+    const pool = o && o.words && o.words.length >= 4 ? o.words : gamePool(8);
+    G = { kind: 'listen', q: pick(pool, Math.min(6, pool.length)), k: 0, ok: 0, pool: pool.length >= 4 ? pool : gamePool(8) };
+    gShell('🎧 Escucha y atrapa', `<p class="muted" style="margin-top:0">Escucha la palabra en inglés y toca lo que significa.</p><div id="lbox"></div>`, '');
+    lRender();
+  }
+  function lRender() {
+    const w = G.q[G.k];
+    if (!w) { count('listen'); return gEnd(G.ok >= G.q.length / 2, G.ok === G.q.length ? '¡Oído perfecto!' : '¡Bien escuchado!', `Acertaste ${G.ok} de ${G.q.length}.`, G.ok * 2 + 4, 'mareado'); }
+    setPts(`${G.k + 1} / ${G.q.length}`); G.busy = false;
+    document.getElementById('lbox').innerHTML = `<button class="bigear" onclick="say(${esc(JSON.stringify(w.en))})" aria-label="Escuchar otra vez">🔊</button>
+      <div class="qopts">${optsFor(w, G.pool, 4).map(x => `<button class="opt" data-ok="${x === w ? 1 : 0}" onclick="IPV2.lans(this)"><span style="font-size:22px;margin-right:6px">${x.e}</span>${esc(x.es)}</button>`).join('')}</div>`;
+    setTimeout(() => say(w.en), 250);
+  }
+  function lans(b) {
+    if (!G || G.kind !== 'listen' || G.busy) return; G.busy = true;
+    const ok = b.dataset.ok === '1'; b.classList.add(ok ? 'ok' : 'no'); if (!ok) document.querySelector('#lbox [data-ok="1"]').classList.add('ok');
+    try { beep(ok); } catch (e) {} if (ok) G.ok++;
+    setTimeout(() => { if (G && G.kind === 'listen') { G.k++; lRender(); } }, ok ? 650 : 1200);
+  }
+
+  // 8 · Completa la palabra
+  function gSpell(o) {
+    let pool = singleWords(o && o.words || []);
+    if (pool.length < 3) pool = pool.concat(singleWords(gamePool(20)).filter(w => !pool.some(x => x.en === w.en)));
+    G = { kind: 'spell', q: pick(pool, 4), k: 0, ok: 0, err: 0 };
+    gShell('🔤 Completa la palabra', `<p class="muted" style="margin-top:0">Faltan letras. Tócalas en orden.</p><div id="sbox"></div>`, '');
+    sRender();
+  }
+  function sRender() {
+    const w = G.q[G.k];
+    if (!w) { count('spell'); return gEnd(true, '¡Palabras completas!', G.err ? `Con ${G.err} letra${G.err === 1 ? '' : 's'} equivocada${G.err === 1 ? '' : 's'}.` : '¡Sin errores!', 5 + G.ok * 2, 'mareado'); }
+    const word = w.en.toLowerCase(), n = word.length, hide = [];
+    shuffle([...Array(n).keys()].slice(1)).slice(0, Math.max(1, Math.round(n * .45))).sort((a, b) => a - b).forEach(i => hide.push(i));
+    G.word = word; G.hide = hide; G.pos = 0;
+    const decoy = pick('aeioustnrl'.split('').filter(c => !word.includes(c)), 2);
+    setPts(`${G.k + 1} / ${G.q.length}`);
+    document.getElementById('sbox').innerHTML = `<div class="v2card" style="text-align:center;margin:0 0 12px"><div style="font-size:40px">${w.e}</div><b style="font:800 18px var(--fh);color:var(--navy)">${esc(w.es)}</b></div>
+      <div class="slots" id="slots">${word.split('').map((c, i) => `<span class="${hide.includes(i) ? 'gap' : ''}" data-i="${i}">${hide.includes(i) ? '' : c}</span>`).join('')}</div>
+      <div class="keys">${shuffle(hide.map(i => word[i]).concat(decoy)).map(c => `<button onclick="IPV2.stap(this)">${c}</button>`).join('')}</div>
+      <button class="v2btn ghost sm" style="margin-top:10px" onclick="say(${esc(JSON.stringify(w.en))})">🔊 Pista: escuchar</button>`;
+  }
+  function stap(b) {
+    if (!G || G.kind !== 'spell' || b.disabled) return;
+    const i = G.hide[G.pos], c = b.textContent;
+    if (c === G.word[i]) {
+      b.disabled = true; b.classList.add('in'); const sl = document.querySelector(`#slots [data-i="${i}"]`); sl.textContent = c; sl.classList.add('fill'); G.pos++; try { beep(true); } catch (e) {}
+      if (G.pos >= G.hide.length) { G.ok++; say(G.q[G.k].en); document.getElementById('slots').classList.add('done'); setTimeout(() => { if (G && G.kind === 'spell') { G.k++; sRender(); } }, 1000); }
+    } else { G.err++; b.classList.add('bad'); setTimeout(() => b.classList.remove('bad'), 450); try { beep(false); } catch (e) {} }
+  }
+
+  // 9 · ¿Verdadero o falso? (contra reloj)
+  function gTF(o) {
+    const pool = o && o.words && o.words.length >= 4 ? o.words : gamePool(10);
+    G = { kind: 'tf', pool: pool.length >= 4 ? pool : gamePool(10), n: 0, ok: 0, left: 30, tm: 0 };
+    gShell('⚡ ¿Verdadero o falso?', `<div class="v2row" style="justify-content:space-between"><p class="muted" style="margin:0">¿La traducción es correcta?</p><span class="timer2" id="tmr">⏱ 0:30</span></div><div id="tbox"></div>`, '');
+    tRender(); G.tm = setInterval(() => { if (!G || G.kind !== 'tf') return; G.left--; const el = document.getElementById('tmr'); if (el) el.textContent = `⏱ 0:${String(Math.max(0, G.left)).padStart(2, '0')}`; if (G.left <= 0) tEnd(); }, 1000);
+  }
+  function tEnd() { count('tf'); gEnd(G.ok >= 5, G.ok >= 8 ? '¡Rapidísimo!' : '¡Tiempo!', `Acertaste ${G.ok} de ${G.n}.`, Math.max(3, G.ok * 2), G.ok >= 5 ? 'mareado' : 'ojo'); }
+  function tRender() {
+    if (G.n >= 12) return tEnd();
+    const w = G.pool[Math.floor(Math.random() * G.pool.length)], truth = Math.random() < .5;
+    const other = truth ? w : (G.pool.filter(x => x.es !== w.es)[Math.floor(Math.random() * (G.pool.length - 1))] || w);
+    G.cur = { truth: truth || other === w }; G.busy = false; setPts(`${G.ok} ✓`);
+    document.getElementById('tbox').innerHTML = `<div class="tfcard"><b>${esc(w.en)}</b><span>=</span><b class="es">${esc(other.es)}</b></div>
+      <div class="tfbtn"><button class="no" onclick="IPV2.tans(false,this)">✗ Falso</button><button class="si" onclick="IPV2.tans(true,this)">✓ Verdadero</button></div>`;
+  }
+  function tans(v, b) {
+    if (!G || G.kind !== 'tf' || G.busy) return; G.busy = true; G.n++;
+    const ok = v === G.cur.truth; if (ok) G.ok++; b.classList.add(ok ? 'ok' : 'bad'); try { beep(ok); } catch (e) {}
+    setTimeout(() => { if (G && G.kind === 'tf') tRender(); }, ok ? 350 : 800);
+  }
+
+  // 10 · Une las parejas
+  function gPairs(o) {
+    const pool = o && o.words && o.words.length >= 4 ? o.words : gamePool(8);
+    const ws = pick(pool.filter((w, i, a) => a.findIndex(x => x.es === w.es) === i), 5);
+    G = { kind: 'pairs', ws, sel: null, done: 0, err: 0 };
+    const L = shuffle(ws.map((w, i) => ({ i, t: w.en }))), Rr = shuffle(ws.map((w, i) => ({ i, t: w.es, e: w.e })));
+    gShell('🔗 Une las parejas', `<p class="muted" style="margin-top:0">Toca una palabra en inglés y después su significado.</p>
+      <div class="pairs"><div>${L.map(x => `<button data-i="${x.i}" data-s="L" onclick="IPV2.ptap(this)">${esc(x.t)}</button>`).join('')}</div>
+      <div>${Rr.map(x => `<button data-i="${x.i}" data-s="R" onclick="IPV2.ptap(this)"><span>${x.e}</span> ${esc(x.t)}</button>`).join('')}</div></div>`, '');
+    setPts(`0 / ${ws.length}`);
+  }
+  const PC = ['#1F9E7A', '#D2102E', '#B8862B', '#23408F', '#7a3fa0'];
+  function ptap(b) {
+    if (!G || G.kind !== 'pairs' || b.classList.contains('ok')) return;
+    if (b.dataset.s === 'L') say(G.ws[b.dataset.i].en);
+    if (!G.sel || G.sel.dataset.s === b.dataset.s) { if (G.sel) G.sel.classList.remove('sel'); G.sel = b; b.classList.add('sel'); return; }
+    const a = G.sel; G.sel = null; a.classList.remove('sel');
+    if (a.dataset.i === b.dataset.i) {
+      const c = PC[G.done % PC.length]; [a, b].forEach(x => { x.classList.add('ok'); x.style.borderColor = c; x.style.color = c; }); G.done++; setPts(`${G.done} / ${G.ws.length}`); try { beep(true); } catch (e) {}
+      if (G.done === G.ws.length) { count('pairs'); setTimeout(() => gEnd(true, '¡Todas unidas!', G.err ? `Con ${G.err} error${G.err === 1 ? '' : 'es'}.` : 'Sin errores.', 10, 'mareado'), 500); }
+    } else { G.err++; [a, b].forEach(x => { x.classList.add('bad'); setTimeout(() => x.classList.remove('bad'), 450); }); try { beep(false); } catch (e) {} }
+  }
+
+  // 11 · Sopa de letras
+  function gSearch(o) {
+    let ws = singleWords(o && o.words || []).filter(w => w.en.length <= 8);
+    if (ws.length < 4) ws = ws.concat(singleWords(gamePool(20)).filter(w => w.en.length <= 8 && !ws.some(x => x.en === w.en)));
+    ws = pick(ws.filter((w, i, a) => a.findIndex(x => x.en.toLowerCase() === w.en.toLowerCase()) === i), 5);
+    const N = 9, grid = Array.from({ length: N }, () => Array(N).fill('')), placed = [];
+    ws.forEach(w => {
+      const t = w.en.toUpperCase();
+      for (let tries = 0; tries < 80; tries++) {
+        const h = Math.random() < .55, r = Math.floor(Math.random() * (h ? N : N - t.length + 1)), c = Math.floor(Math.random() * (h ? N - t.length + 1 : N));
+        let fit = true; for (let k = 0; k < t.length; k++) { const g = grid[h ? r : r + k][h ? c + k : c]; if (g && g !== t[k]) { fit = false; break; } }
+        if (!fit) continue;
+        for (let k = 0; k < t.length; k++) grid[h ? r : r + k][h ? c + k : c] = t[k];
+        placed.push({ w, t, r, c, h }); break;
+      }
+    });
+    const AB = 'ABCDEFGHIKLMNOPRSTUW';
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!grid[r][c]) grid[r][c] = AB[Math.floor(Math.random() * AB.length)];
+    G = { kind: 'search', placed, found: 0, a: null, N };
+    gShell('🔎 Sopa de letras', `<p class="muted" style="margin-top:0">Busca las palabras en inglés (→ o ↓). Toca la primera letra y luego la última.</p>
+      <div class="wsg" style="grid-template-columns:repeat(${N},1fr)">${grid.map((row, r) => row.map((ch, c) => `<button data-r="${r}" data-c="${c}" onclick="IPV2.wtap(this)">${ch}</button>`).join('')).join('')}</div>
+      <div class="wsl">${placed.map((p, i) => `<span id="wsl${i}">${p.w.e} ${esc(p.w.es)}</span>`).join('')}</div>`, '');
+    setPts(`0 / ${placed.length}`);
+  }
+  function wtap(b) {
+    if (!G || G.kind !== 'search') return;
+    if (!G.a) { G.a = b; b.classList.add('sel'); return; }
+    const a = G.a; G.a = null; a.classList.remove('sel');
+    const r1 = +a.dataset.r, c1 = +a.dataset.c, r2 = +b.dataset.r, c2 = +b.dataset.c;
+    const i = G.placed.findIndex(p => !p.ok && p.r === Math.min(r1, r2) && p.c === Math.min(c1, c2) && (p.h ? r1 === r2 && Math.abs(c2 - c1) === p.t.length - 1 : c1 === c2 && Math.abs(r2 - r1) === p.t.length - 1));
+    if (i < 0) { [a, b].forEach(x => { x.classList.add('bad'); setTimeout(() => x.classList.remove('bad'), 400); }); try { beep(false); } catch (e) {} return; }
+    const p = G.placed[i]; p.ok = true; G.found++;
+    for (let k = 0; k < p.t.length; k++) document.querySelector(`.wsg [data-r="${p.h ? p.r : p.r + k}"][data-c="${p.h ? p.c + k : p.c}"]`).classList.add('ok');
+    document.getElementById('wsl' + i).classList.add('ok'); document.getElementById('wsl' + i).innerHTML += ` = <b>${esc(p.w.en)}</b>`;
+    say(p.w.en); try { beep(true); } catch (e) {} setPts(`${G.found} / ${G.placed.length}`);
+    if (G.found === G.placed.length) { count('search'); setTimeout(() => gEnd(true, '¡Encontraste todas!', 'Ojo de detective.', 10, 'mareado'), 700); }
+  }
+
+  /* ================= JUEGOS DENTRO DE LAS LECCIONES ================= */
+  const GINFO = {
+    memory: ['🧳', 'Valijas perdidas', 'Encuentra cada palabra con su significado.'],
+    order: ['🧩', 'Ordena la frase', 'Arma la frase en inglés con fichas.'],
+    listen: ['🎧', 'Escucha y atrapa', 'Escucha y toca lo que significa.'],
+    spell: ['🔤', 'Completa la palabra', 'Faltan letras: tócalas en orden.'],
+    tf: ['⚡', '¿Verdadero o falso?', '30 segundos. ¿La traducción es correcta?'],
+    pairs: ['🔗', 'Une las parejas', 'Inglés por un lado, español por el otro.'],
+    search: ['🔎', 'Sopa de letras', 'Busca las palabras escondidas.']
+  };
+  function lessonGame(u, i, words) {
+    const ok = Object.keys(GINFO).filter(k => (k !== 'order' || sentences(words).length >= 2) && (k !== 'spell' && k !== 'search' || singleWords(words).length >= 3));
+    const list = ok.length ? ok : ['memory', 'listen', 'pairs'];
+    return list[(u * 7 + i * 3) % list.length];
+  }
+  const origPlay = window.play;
+  window.play = function (u, i) {
+    origPlay(u, i);
+    try {
+      if (!P || P.mode !== 'lesson') return;
+      const W = wordsFor(u, i), words = W.own.length >= 4 ? W.own : W.all;
+      if (words.length < 4) return;
+      const kind = lessonGame(u, i, words), at = Math.max(1, Math.min(P.q.length - 1, Math.ceil(P.q.length / 2)));
+      P.q.splice(at, 0, { t: 'v2game', g: kind, words: words.slice(0, 14) });
+      renderCard();
+    } catch (e) { }
+  };
+  const origRender = window.renderCard;
+  window.renderCard = function () {
+    const c = P && P.q[P.k];
+    if (!c || c.t !== 'v2game') return origRender();
+    setBar(); CUR = c; const B = $('#pbody'), F = $('#pfoot'); $('#sheet').className = 'sheet';
+    const g = GINFO[c.g] || GINFO.memory;
+    B.innerHTML = `<div class="kind" style="color:var(--red)">🎮 Parada de juego</div><div class="gstop"><div class="e">${g[0]}</div><h2>${g[1]}</h2><p class="muted">${g[2]}<br>Con las palabras de esta lección.</p>
+      <div class="wchips">${c.words.slice(0, 8).map(w => `<span>${w.e} ${esc(w.en)}</span>`).join('')}</div></div>`;
+    F.innerHTML = `<button class="b3" onclick="IPV2.lplay()">¡Jugar!</button><button class="v2btn ghost" style="width:100%;margin-top:8px" onclick="next()">Saltar el juego</button>`;
+  };
+
   /* ---------- API pública para los botones ---------- */
-  const OPENERS = { memory: gMemory, rain: gRain, case: gCase, escape: () => gQuiz('escape'), rescue: () => gQuiz('rescue') };
+  const OPENERS = { memory: gMemory, rain: gRain, case: gCase, escape: o => gQuiz('escape', o), rescue: () => gQuiz('rescue'),
+    order: gOrder, listen: gListen, spell: gSpell, tf: gTF, pairs: gPairs, search: gSearch };
   window.IPV2 = {
-    close, gclose, mflip, rbin, cpick, qans,
-    game(k, o) { close(); IPV2._gopts = o || null; (OPENERS[k] || gMemory)(o); },
+    close, gclose, mflip, rbin, cpick, qans, otap, lans, stap, tans, ptap, wtap,
+    game(k, o) { close(); inLesson = false; IPV2._gopts = o || null; (OPENERS[k] || gMemory)(o); },
+    lplay() { const c = CUR; if (!c || c.t !== 'v2game') return next(); IPV2._gopts = { words: c.words }; inLesson = true; (OPENERS[c.g] || gMemory)({ words: c.words }); },
+    bigGame(u) { const w = unitWords(u); IPV2.game('escape', { words: w, big: u }); },
+    replay(k) { if (G && G.tm) clearInterval(G.tm); if (G && G.raf) cancelAnimationFrame(G.raf); (OPENERS[k] || gMemory)(IPV2._gopts); },
     toggle(n) { openUnit = openUnit === n ? -1 : n; learn._scrolled = true; learn(); },
     pace(n, fromIntro) { S.lz.pace = n; save(); if (fromIntro) lzIntro(true); else profile(); },
     intro() { lzIntro(true); },

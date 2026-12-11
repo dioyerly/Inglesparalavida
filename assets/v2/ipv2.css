@@ -308,3 +308,49 @@ h1,h2,h3{letter-spacing:-.02em;font-weight:800}
 .stm.imgst{border:0;padding:0;background:center/contain no-repeat}
 .stm.imgst small{position:absolute;bottom:-4px;left:0;right:0;color:#D2102E}
 .stm.imgst{position:relative}
+
+/* ---- juegos de aprendizaje nuevos ---- */
+.oline{min-height:58px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 2px var(--line);padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.oline span{background:var(--navy);color:#fff;border-radius:10px;padding:8px 11px;font:800 15px var(--fh)}
+.oline.done{box-shadow:inset 0 0 0 3px var(--green);background:#e6f6f0}
+.oline.done span{background:var(--green)}
+.bigear{display:block;margin:6px auto 16px;width:96px;height:96px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-size:40px;box-shadow:0 0 0 8px rgba(10,26,63,.12);cursor:pointer}
+.slots{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+.slots span{width:38px;height:46px;border-radius:10px;background:#fff;display:grid;place-items:center;font:900 24px var(--fh);color:var(--navy);box-shadow:inset 0 0 0 2px var(--line);text-transform:lowercase}
+.slots span.gap{box-shadow:inset 0 -3px 0 var(--sun),inset 0 0 0 2px var(--line);background:#fffaf0}
+.slots span.fill{color:var(--red)}
+.slots.done span{box-shadow:inset 0 0 0 2.5px var(--green);color:var(--green)}
+.keys{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.keys button{width:48px;height:52px;border:0;border-radius:12px;background:var(--navy);color:#fff;font:900 22px var(--fh);cursor:pointer}
+.keys button.in{opacity:.25}
+.keys button.bad,.items2 button.bad{animation:v2shake .35s}
+@keyframes v2shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.tfcard{margin:18px 0;border-radius:22px;background:linear-gradient(160deg,var(--navy),var(--navy-d));color:#fff;padding:26px 16px;text-align:center;display:grid;gap:6px}
+.tfcard b{font:900 28px/1.1 var(--fh)}
+.tfcard b.es{color:var(--sun)}
+.tfcard span{opacity:.6;font:800 18px var(--fh)}
+.tfbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tfbtn button{border:0;border-radius:16px;min-height:64px;font:900 18px var(--fh);color:#fff;cursor:pointer}
+.tfbtn .no{background:var(--red)}.tfbtn .si{background:var(--green)}
+.tfbtn button.ok{box-shadow:0 0 0 4px var(--sun)}.tfbtn button.bad{animation:v2shake .35s;opacity:.6}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pairs>div{display:grid;gap:8px;align-content:start}
+.pairs button{border:2px solid var(--line);background:#fff;border-radius:12px;min-height:52px;padding:8px;font:800 14.5px var(--fh);color:var(--navy);cursor:pointer;overflow-wrap:anywhere}
+.pairs button.sel{border-color:var(--navy);background:var(--fog);transform:scale(1.03)}
+.pairs button.ok{background:#fff;border-width:3px;opacity:.9}
+.pairs button.bad{border-color:var(--coral);animation:v2shake .35s}
+.wsg{display:grid;gap:3px;max-width:400px;margin:0 auto}
+.wsg button{aspect-ratio:1;border:0;border-radius:6px;background:#fff;font:800 clamp(13px,4vw,17px) var(--fh);color:var(--navy);box-shadow:inset 0 0 0 1px var(--line);padding:0;cursor:pointer}
+.wsg button.sel{background:var(--sun)}
+.wsg button.ok{background:var(--green);color:#fff}
+.wsg button.bad{background:#ffd5dc}
+.wsl{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.wsl span{background:#fff;border-radius:99px;padding:6px 11px;font:700 13.5px var(--fb);box-shadow:inset 0 0 0 1.5px var(--line)}
+.wsl span.ok{box-shadow:inset 0 0 0 2px var(--green);background:#e6f6f0}
+.gstop{text-align:center;padding:10px 0}
+.gstop .e{font-size:64px;line-height:1.1}
+.gstop h2{color:var(--navy);margin:6px 0 4px}
+.wchips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
+.wchips span{background:#fff;border-radius:99px;padding:6px 10px;font:700 13px var(--fb);box-shadow:inset 0 0 0 1.5px var(--line)}
+.stop.gstation{background:linear-gradient(135deg,#fff7e3,#fff);box-shadow:inset 0 0 0 2px var(--sun)}
+.stop.gstation.done{box-shadow:inset 0 0 0 2px var(--green)}
