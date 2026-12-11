@@ -4,7 +4,13 @@
 (function () {
   'use strict';
   if (typeof COURSE === 'undefined' || typeof BANK === 'undefined') return;
-  const C2 = window.C2 = { orig: JSON.parse(JSON.stringify(COURSE)), add: {}, lessons: [], applied: false, ver: 2 };
+  /* copia profunda que conserva expresiones regulares y funciones (los correctores de las tarjetas las usan) */
+  const clone = v => Array.isArray(v) ? v.map(clone) : (v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clone(x)])) : v;
+  /* corrección: el corrector de respuestas libres antepone un espacio, así que una regla que empieza con ^ nunca coincidía */
+  Object.values(COURSE).forEach(L => L.forEach(l => l.cards.forEach(c => {
+    if (c.free instanceof RegExp && c.free.source[0] === '^') { const re = c.free; c.free = low => re.test(String(low).trim()); }
+  })));
+  const C2 = window.C2 = { orig: clone(COURSE), add: {}, lessons: [], applied: false, ver: 2, clone };
   const NOQ = ['teach', 'fact', 'dialog', 'chat', 'mission', 'cando'];
 
   /* "en ; es ; emoji ; pronunciación" por línea */
@@ -45,7 +51,7 @@
 
   /* ---------- armar el curso nuevo a partir del original ---------- */
   C2.build = function () {
-    const base = JSON.parse(JSON.stringify(C2.orig)), res = {};
+    const base = clone(C2.orig), res = {};
     Object.keys(base).forEach(u => {
       const L = base[u].map(l => {
         const extra = C2.add[l.id];
@@ -73,7 +79,7 @@
     return res;
   };
   C2.apply = function (on) {
-    const src = on ? C2.build() : JSON.parse(JSON.stringify(C2.orig));
+    const src = on ? C2.build() : clone(C2.orig);
     Object.keys(BANK).forEach(k => delete BANK[k]);
     Object.keys(src).forEach(u => {
       COURSE[u].length = 0;
