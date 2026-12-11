@@ -441,7 +441,7 @@
     if (ka === kd) { a.classList.add('done'); d.classList.add('done'); G.open = []; G.done++; try { beep(true); } catch (e) {}
       document.getElementById('gpts').textContent = `${G.done} / ${G.n}`;
       if (G.done === G.n) { count('memory'); setTimeout(() => gEnd(true, '¡Encontraste todas las valijas!', G.err ? `Con ${G.err} vuelta${G.err === 1 ? '' : 's'} de más.` : 'Sin errores. Impecable.', 15, 'mareado'), 500); }
-    } else { G.err++; G.lock = true; setTimeout(() => { a.classList.remove('up'); d.classList.remove('up'); G.open = []; G.lock = false; }, 850); }
+    } else { G.err++; G.lock = true; setTimeout(() => { if (!G) return; a.classList.remove('up'); d.classList.remove('up'); G.open = []; G.lock = false; }, 850); }
   }
 
   // 2 · Lluvia de palabras (tipo tetris)
