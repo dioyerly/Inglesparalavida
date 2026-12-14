@@ -21,16 +21,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         start_checkout($u, (string)$_POST['provider']);
     }
 }
-page_head('Comprar acceso');
-?>
-<div class="wrap"><div class="logo"><b>Inglés</b> para la vida</div><h1>Crea tu cuenta</h1>
-<p class="mut">Pago único. Acceso por <?= e(setting('access_months', '4')) ?> meses. Tu progreso queda guardado en tu cuenta.</p>
-<?php if ($err): ?><div class="flash err" style="margin:10px 0"><?= e($err) ?></div><?php endif; ?>
-<form class="card" method="post"><?= csrf_field() ?>
-<label>Nombre y apellido</label><input type="text" name="name" required maxlength="120" value="<?= e($_POST['name'] ?? '') ?>" autocomplete="name">
-<label>Email</label><input type="email" name="email" required value="<?= e($_POST['email'] ?? '') ?>" autocomplete="email">
-<label>Contraseña (mínimo 8)</label><input type="password" name="password" required minlength="8" autocomplete="new-password">
-<label>Repite la contraseña</label><input type="password" name="password2" required minlength="8" autocomplete="new-password">
-<?= pay_buttons() ?><p class="hint" style="text-align:center">Pago único, sin renovación automática. Al pagar aceptas los <a href="terminos.html" target="_blank">términos y condiciones</a> y la <a href="privacidad.html" target="_blank">política de privacidad</a>. Tienes 10 días para arrepentirte.</p></form>
-<p><a href="login.php">Ya tengo cuenta</a></p></div>
-<?php page_foot();
+$form = '<form class="card" method="post">' . csrf_field()
+  . '<h2>Crea tu cuenta y empieza hoy</h2><p class="sub">Con esta cuenta entras al curso y tu avance queda guardado.</p>'
+  . ($err ? '<div class="err">' . e($err) . '</div>' : '')
+  . '<label>Nombre y apellido</label><input type="text" name="name" required maxlength="120" value="' . e($_POST['name'] ?? '') . '" autocomplete="name">'
+  . '<label>Email</label><input type="email" name="email" required value="' . e($_POST['email'] ?? '') . '" autocomplete="email">'
+  . '<div class="two"><div><label>Contraseña (mínimo 8)</label><input type="password" name="password" required minlength="8" autocomplete="new-password"></div>'
+  . '<div><label>Repite la contraseña</label><input type="password" name="password2" required minlength="8" autocomplete="new-password"></div></div>'
+  . pay_buttons() . checkout_legal() . '</form>';
+checkout_page('Comprar', 'Tu lugar en el curso', 'Tu inglés <em>despega hoy</em>.', 'Un solo pago y empiezas al instante: el curso A1 completo, con juegos, Lazzy y certificado. Sin suscripciones.', $form, '<a href="login.php">Ya tengo cuenta</a>');
