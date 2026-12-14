@@ -64,10 +64,22 @@ function client_ip(): string { return substr((string)($_SERVER['REMOTE_ADDR'] ??
 const SECRET_KEYS = ['paypal_secret', 'mp_access_token'];
 function crypt_key(): string { return hash('sha256', (string)cfg('app_key', ''), true); }
 function enc(string $s): string {
-    $n = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
-    return base64_encode($n . sodium_crypto_secretbox($s, $n, crypt_key()));
+    if (function_exists('sodium_crypto_secretbox')) {
+        $n = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
+        return base64_encode($n . sodium_crypto_secretbox($s, $n, crypt_key()));
+    }
+    // servidor sin la extensión sodium: AES-256-GCM con OpenSSL (marcado con «g1:»)
+    $iv = random_bytes(12); $tag = '';
+    $c = openssl_encrypt($s, 'aes-256-gcm', crypt_key(), OPENSSL_RAW_DATA, $iv, $tag);
+    return 'g1:' . base64_encode($iv . $tag . $c);
 }
 function dec(string $s): string {
+    if (str_starts_with($s, 'g1:')) {
+        $b = base64_decode(substr($s, 3), true); if ($b === false || strlen($b) < 29) return '';
+        $r = openssl_decrypt(substr($b, 28), 'aes-256-gcm', crypt_key(), OPENSSL_RAW_DATA, substr($b, 0, 12), substr($b, 12, 16));
+        return $r === false ? '' : $r;
+    }
+    if (!function_exists('sodium_crypto_secretbox_open')) return '';
     $b = base64_decode($s, true); if ($b === false || strlen($b) < SODIUM_CRYPTO_SECRETBOX_NONCEBYTES) return '';
     $n = substr($b, 0, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
     $r = sodium_crypto_secretbox_open(substr($b, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES), $n, crypt_key());
