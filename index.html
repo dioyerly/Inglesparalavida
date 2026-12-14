@@ -234,6 +234,14 @@ footer{padding:34px 6vw 90px;text-align:center;color:#9fb0d8;font-size:14px;back
 .wl-msg{min-height:24px;margin-top:10px;font-weight:700;color:var(--gold)}
 .wl small{display:block;color:#b9c6ea;font-size:13px}
 @media(max-width:520px){.wl-row{flex-direction:column}.wl-row .btn{width:100%}}
+
+/* ===== flotante EstrategIA ===== */
+.est-fab{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:45;display:flex;align-items:center;gap:10px;padding:7px 16px 7px 7px;border-radius:99px;background:rgba(20,12,40,.82);border:1.5px solid rgba(190,150,255,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-decoration:none;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 18px rgba(150,90,255,.25);transition:transform .2s,box-shadow .2s;max-width:calc(100vw - 32px)}
+.est-fab:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 26px rgba(150,90,255,.45)}
+.est-fab img{width:44px;height:44px;border-radius:50%;border:2px solid #a974ff;flex:none;object-fit:cover}
+.est-fab b{display:block;font:800 15px/1.2 'Archivo',sans-serif;white-space:nowrap}
+.est-fab small{display:block;font:700 13px/1.25 'DM Sans',sans-serif;color:#c59bff;white-space:nowrap}
+@media(max-width:820px){.est-fab{bottom:calc(84px + env(safe-area-inset-bottom,0px));padding:5px 12px 5px 5px}.est-fab img{width:36px;height:36px}.est-fab b{font-size:13.5px}.est-fab small{font-size:12px}}
 </style>
 </head>
 <body>
@@ -445,6 +453,7 @@ footer{padding:34px 6vw 90px;text-align:center;color:#9fb0d8;font-size:14px;back
   <div style="margin-top:10px;font-size:12.5px;max-width:720px;margin-left:auto;margin-right:auto"><span class="es">El certificado de «Inglés para la vida» es propio de la app: no es oficial, no está registrado ante ningún organismo educativo y no equivale a exámenes internacionales de inglés.</span><span class="en">The “Inglés para la vida” certificate belongs to the app: it is not official, not registered with any educational body and not equivalent to international English exams.</span></div>
 </footer>
 
+<a class="est-fab" href="https://descargar.estrategia.site/?utm_source=inglesparalavida" target="_blank" rel="noopener" aria-label="Ver más apps de EstrategIA"><img src="assets/landing/estrategia-logo.webp" alt="EstrategIA" width="44" height="44"><span><b><span class="es">¿Querés ver más apps?</span><span class="en">Want to see more apps?</span></b><small><span class="es">Mirá todo en EstrategIA →</span><span class="en">See everything at EstrategIA →</span></small></span></a>
 <div class="sticky-cta" id="sc">
   <div class="p"><s>$32.700</s>$22.750</div>
   <a class="btn" href="buy.php"><span class="es">Quiero mi lugar</span><span class="en">I want my spot</span></a>
