@@ -8,7 +8,7 @@ $ua = (string)($_SERVER['HTTP_USER_AGENT'] ?? '');
 if ($ua === '' || preg_match('~bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|monitor~i', $ua)) exit('{"ok":true}');
 try { ensure_schema(); } catch (Throwable $ex) { http_response_code(500); exit('{}'); }
 $in = json_decode((string)file_get_contents('php://input'), true); if (!is_array($in)) exit('{}');
-$ev = in_array($in['ev'] ?? '', ['view', 'notify', 'lazzy', 'how', 'email', 'login'], true) ? $in['ev'] : 'view';
+$ev = in_array($in['ev'] ?? '', ['view', 'notify', 'lazzy', 'how', 'email', 'login', 'buy'], true) ? $in['ev'] : 'view';
 $vid = preg_replace('/[^a-z0-9]/', '', strtolower((string)($in['vid'] ?? ''))); $vid = substr($vid, 0, 40);
 if ($vid === '') exit('{}');
 $cnt = row('SELECT COUNT(*) c FROM hits WHERE vid=? AND ts>?', [$vid, time() - 86400]);

@@ -9,7 +9,7 @@ $em = array_fill_keys($D, 0); foreach (rows('SELECT created FROM waitlist WHERE 
 $views = (int)(row("SELECT COUNT(*) c FROM hits WHERE ev='view' AND day>=?", [$from])['c'] ?? 0);
 $uniq = (int)(row("SELECT COUNT(DISTINCT vid) c FROM hits WHERE ev='view' AND day>=?", [$from])['c'] ?? 0);
 $evc = fn($e) => (int)(row('SELECT COUNT(DISTINCT vid) c FROM hits WHERE ev=? AND day>=?', [$e, $from])['c'] ?? 0);
-$notify = $evc('notify'); $lazzy = $evc('lazzy'); $logins = $evc('login');
+$notify = $evc('notify') + $evc('buy'); $lazzy = $evc('lazzy'); $logins = $evc('login');
 $emails = array_sum($em);
 $pct = fn($a, $b) => $b ? round($a / $b * 100, 1) . '%' : '—';
 $src = rows("SELECT src, COUNT(DISTINCT vid) c FROM hits WHERE ev='view' AND day>=? GROUP BY src ORDER BY c DESC LIMIT 10", [$from]);
@@ -33,7 +33,7 @@ admin_head('La página', 'web'); ?>
 <div class="card"><h3>Visitantes y emails por día</h3><?= svg_bars(array_values($vis), array_map($lbl, $D), '#0A1A3F', 190, array_values($em), '#F4C15A') ?>
 <div class="legend"><span><i style="background:#0A1A3F"></i>Visitantes únicos</span><span><i style="background:#F4C15A"></i>Emails nuevos</span></div></div>
 <div class="card"><h3>Del visitante al email <small>personas únicas en el período</small></h3>
-<div class="funnel"><div><b><?= $uniq ?></b><small>entraron</small></div><div><b><?= $lazzy ?></b><small>tocaron "Conoce a Lazzy"</small><em><?= $pct($lazzy, $uniq) ?></em></div><div><b><?= $notify ?></b><small>tocaron "Avísame"</small><em><?= $pct($notify, $uniq) ?></em></div><div><b><?= $emails ?></b><small>dejaron su email</small><em><?= $pct($emails, $uniq) ?></em></div></div>
+<div class="funnel"><div><b><?= $uniq ?></b><small>entraron</small></div><div><b><?= $lazzy ?></b><small>tocaron "Conoce a Lazzy"</small><em><?= $pct($lazzy, $uniq) ?></em></div><div><b><?= $notify ?></b><small>tocaron "Comprar"</small><em><?= $pct($notify, $uniq) ?></em></div><div><b><?= $emails ?></b><small>dejaron su email</small><em><?= $pct($emails, $uniq) ?></em></div></div>
 <p class="mut" style="font-size:13px;margin:10px 0 0">Además, <?= $logins ?> persona<?= $logins === 1 ? '' : 's' ?> tocaron "Ya tengo cuenta".</p></div>
 <div class="cols">
   <div class="card"><h3>¿De dónde vienen?</h3><?= $src ? hbars(array_map(fn($r) => [e($r['src']), (int)$r['c'], $srcColors[$r['src']] ?? '#D2102E'], $src), max(1, $uniq)) : '<div class="empty">Todavía no hay visitas registradas.</div>' ?>
