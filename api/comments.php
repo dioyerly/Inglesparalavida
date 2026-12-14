@@ -1,5 +1,5 @@
 <?php
-// Comentarios públicos de la landing. Los nuevos quedan pendientes hasta que el admin los aprueba.
+// Comentarios públicos de la landing. Se publican al instante; el admin puede ocultarlos o eliminarlos.
 require dirname(__DIR__) . '/lib/bootstrap.php';
 require_once dirname(__DIR__) . '/lib/schema.php';
 header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store');
@@ -18,8 +18,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ip = hash('sha256', client_ip() . '|' . (string)cfg('app_key', ''));
     $recent = row('SELECT COUNT(*) c FROM comments WHERE ip_hash=? AND created>?', [$ip, time() - 86400]);
     if ((int)($recent['c'] ?? 0) >= 3) { http_response_code(429); echo '{"error":"rate"}'; exit; }
-    q('INSERT INTO comments (name, body, rating, status, created, ip_hash) VALUES (?,?,?,?,?,?)', [$name, $body, $rate, 'pending', time(), $ip]);
-    echo '{"ok":true,"pending":true}'; exit;
+    q('INSERT INTO comments (name, body, rating, status, created, ip_hash) VALUES (?,?,?,?,?,?)', [$name, $body, $rate, 'ok', time(), $ip]);
+    echo '{"ok":true,"pending":false}'; exit;
 }
 $list = rows("SELECT name, body, rating, created FROM comments WHERE status='ok' ORDER BY id DESC LIMIT 30");
 $avg = row("SELECT COUNT(*) c, AVG(rating) a FROM comments WHERE status='ok'");

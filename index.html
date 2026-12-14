@@ -483,11 +483,11 @@ footer{padding:34px 6vw 90px;text-align:center;color:#9fb0d8;font-size:14px;back
     j.items.forEach(function(c){var d=document.createElement('div');d.className='cm-item';var b=document.createElement('b');b.textContent=c.name;var s=document.createElement('span');s.className='stars';s.textContent=' '+stars(c.rating);var p=document.createElement('p');p.textContent=c.body;d.appendChild(b);d.appendChild(s);d.appendChild(p);list.appendChild(d)});
   }).catch(function(){})}
   load();
-  var T={es:{ok:'¡Gracias! Tu comentario se publicará cuando sea revisado.',bad:'Revisa tu nombre y escribe al menos 10 caracteres (sin links).',rate:'Ya enviaste varios comentarios hoy. Prueba mañana.',err:'No pudimos enviarlo. Intenta de nuevo.'},en:{ok:'Thank you! Your comment will be published once reviewed.',bad:'Check your name and write at least 10 characters (no links).',rate:'You already sent several comments today. Try tomorrow.',err:'We could not send it. Please try again.'}};
+  var T={es:{ok:'¡Gracias! Tu comentario ya está publicado.',bad:'Revisa tu nombre y escribe al menos 10 caracteres (sin links).',rate:'Ya enviaste varios comentarios hoy. Prueba mañana.',err:'No pudimos enviarlo. Intenta de nuevo.'},en:{ok:'Thank you! Your comment is now published.',bad:'Check your name and write at least 10 characters (no links).',rate:'You already sent several comments today. Try tomorrow.',err:'We could not send it. Please try again.'}};
   document.getElementById('cm-form').onsubmit=function(e){e.preventDefault();var m=document.getElementById('cm-msg'),l=d.lang;
     fetch('api/comments.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.getElementById('cm-name').value,body:document.getElementById('cm-body').value,rating:rating,website:document.getElementById('cm-web').value})})
     .then(function(r){return r.json().then(function(j){return[r.status,j]})}).then(function(x){
-      if(x[0]===200){m.style.color='#1b6b3d';m.textContent=T[l].ok;document.getElementById('cm-form').reset();rating=5;paint()}
+      if(x[0]===200){m.style.color='#1b6b3d';m.textContent=T[l].ok;document.getElementById('cm-form').reset();rating=5;paint();try{load()}catch(_){}}
       else{m.style.color='#a02226';m.textContent=x[0]===429?T[l].rate:(x[0]===400?T[l].bad:T[l].err)}
     }).catch(function(){m.style.color='#a02226';m.textContent=T[l].err})}
 })();
